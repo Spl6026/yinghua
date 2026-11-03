@@ -1,6 +1,6 @@
 # Google Maps 候選匯入閱讀指南
 
-2026-11-01 最新補充：U-23已啟動摘要／介紹補位。管理自填欄位仍照實保存；摘要可摘錄自家介紹，空介紹的公開詳情可即時顯示獨立 Google 原文，無內容安全降級。不是把Google原文存入網站介紹。新增API、檔案、配額與操作見[補位指南](attraction-content-fallback.md)；下方日期內容保留原模組歷史範圍。
+目前摘要／介紹處理：管理員確認候選後，只把 Google 簡介帶入空白欄位；已有內容不覆寫，沒有簡介留空，按儲存才保存。公開頁不再即時載入 Google 簡介，舊預覽及外部簡介 API 已移除。摘要空白仍可摘錄自家介紹，見[摘要與匯入指南](attraction-content-fallback.md)。
 
 U-10／E-21新增地址結構行政區、HTTP官網及原文簡介參考，由GooglePlaceMapper／MapCandidate負責映射；網站介紹不被自動覆蓋。關聯已可見，名稱／地址／座標變更須管理員確認或解除，後端GooglePlaceLinkPolicy另行校驗。完整檔案與API語意見 [地圖欄位與關聯指南](google-place-fields.md)，本輪結果見 [改善計畫](../archive/MAP-IMPORT-IMPROVEMENTS.md)。
 

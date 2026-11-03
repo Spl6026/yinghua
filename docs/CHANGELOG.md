@@ -4,6 +4,11 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-03 移除舊 Google 即時簡介與補位預覽 API
+
+- 依使用者授權刪除兩個已無現行頁面使用的API、六個專用PHP類別／介面及專用探針／測試，連同路由、依賴組裝、OpenAPI及google-pending來源標記一起移除。HTTP契約115降為113，資料表、migration、Google匯入及金鑰設定不變。
+- 自家介紹摘錄與後台Google匯入補空白仍保留。138 PHP／440斷言、PHPStan／分層及格式、35項真API／DB摘要與安全檢查（含退場路由404）通過；OpenAPI1596個內部參照有效。模組指南與交付inventory已同步更新。
+
 ## 2026-11-03 冗餘與過度設計審查
 
 - 掃描 backend/src 的292個PHP檔、frontend/assets/js 的101個JS檔與21個建置腳本，共26099行的引用及重複區塊候選；人工核對路由、組裝、動態入口、CLI與測試使用差異。不是逐行安全認證，也不能用字串引用宣稱已證明全部死碼。

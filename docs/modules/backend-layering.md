@@ -123,6 +123,6 @@ E-01／E-13：Request.json() 不得丟棄 PHP 將 JSON 數字屬性名轉成的�
 
 Controller／Service／Repository 分別處理 HTTP、使用案例與 SQL；ContentWriter 被多個管理模組共用；ContentEditor／AdminContentRecords 同時用於消息與優惠等不同實作；Clock、Transactions、GoogleHttp、ContentRenderer 等介面具有測試替身或外部依賴邊界。這些分工有實際用途，不能僅按介面數量判定過度設計。
 
-目前較明確的冗餘是已退出網站流程、仍以相容名義留存的兩個路由：`POST /api/v1/admin/attractions/content-preview` 與 `GET /api/v1/attractions/{slug}/google-summary`。它們仍可呼叫，並連帶保留 AttractionContentController、AttractionSummary、GoogleSummaryProvider、PlaceSummaryProvider、GoogleSummary、ExternalRequestSlot 與測試；現行 Google 匯入不需要這條鏈。處理時應先確認契約的退場範圍，再一併移除路由、組裝、專用類別與舊測試，不能只刪前端檔案就認為後端已清乾淨。
+已退出網站流程的 content-preview／google-summary 路由，以及 AttractionContentController、AttractionSummary、GoogleSummaryProvider、PlaceSummaryProvider、GoogleSummary、ExternalRequestSlot 專用鏈已刪除；路由、組裝、契約與測試一併清理。現行 Google 資料從 MapResolver 的匯入候選取得，不再保留另一條即時簡介服務。
 
 Controller 中幾行相同的輸入／回應轉換仍保留明確型別，沒有必要只為消除這些小片段再加入通用 CRUD 基底類別、反射或任意參數配置。Composition／ApiControllers 雖集中多個依賴，仍是組裝入口，並非讓每個 Service 自行查找依賴的容器。

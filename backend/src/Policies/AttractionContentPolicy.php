@@ -9,7 +9,7 @@ use Yinghua\DTO\AttractionContent;
 /** 決定景點摘要與介紹要顯示什麼：摘要空白時從介紹截取，只影響顯示，不改寫儲存值；Google 文字不在這裡處理。 */
 class AttractionContentPolicy
 {
-    public static function select(string $summary, string $description, bool $linked): AttractionContent
+    public static function select(string $summary, string $description): AttractionContent
     {
         $hasSummary = preg_match('/[^\s\p{Z}]/u', $summary) === 1;
         $hasDescription = preg_match('/[^\s\p{Z}]/u', $description) === 1;
@@ -24,7 +24,7 @@ class AttractionContentPolicy
             $hasSummary ? $summary : $excerpt,
             $hasDescription ? $description : '',
             $hasSummary ? 'authored' : ($hasDescription ? 'description-excerpt' : 'empty'),
-            $hasDescription ? 'authored' : ($linked ? 'google-pending' : 'empty'),
+            $hasDescription ? 'authored' : 'empty',
         );
     }
 }

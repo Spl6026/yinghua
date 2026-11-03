@@ -15,7 +15,6 @@ readonly class ApiControllers
         public AdminController $admins,
         public PermissionController $permissions,
         public AttractionController $attractions,
-        public AttractionContentController $attractionContent,
         public PublicAttractionController $publicAttractions,
         public MediaController $media,
         public MapController $maps,

@@ -17,8 +17,6 @@ return static function (Router $router, ApiControllers $c): void {
     $member = IdentityKind::Member;
 
     // 景點介紹的摘要補位：預覽給後台編輯用，Google 原文即時取得、不另存資料表。
-    $router->add(new Route('POST', '/api/v1/admin/attractions/content-preview', $admin, $c->attractionContent->preview(...), true));
-    $router->add(new Route('GET', '/api/v1/attractions/{slug}/google-summary', $member, $c->attractionContent->summary(...)));
 
     // 會員與管理員各有一組登入相關路徑；退出模擬、登出與查詢自己不受唯讀模擬限制。
     foreach (IdentityKind::cases() as $kind) {
