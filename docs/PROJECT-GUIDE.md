@@ -4,6 +4,8 @@
 
 更新：2026-11-03。
 
+**第一次讀程式碼**：從 [程式碼導覽](modules/code-navigation.md) 開始，按推薦行程／會員行程的實際操作追到 API、Service 與 SQL；本頁保留全站架構和環境總表。
+
 ## 一、這是什麼
 
 映畫竹塹是新竹城市生活網站：公開的景點、電影、消息、優惠、推薦行程與全站搜尋，會員的收藏與旅行計畫，以及後台內容管理、權限、SEO 與一般設定。
@@ -35,10 +37,10 @@
             └─ /api/v1/*：轉給 PHP-FPM (app) → Kernel → Controller → Service → Repository → MariaDB
 ```
 
-**公開內容的發布**：後台每次儲存後，PHP 從資料庫組出「公開快照」（`PublicationSnapshotBuilder`），交給 Node 的 `frontend/scripts/publish.mjs` 產生整站 HTML、sitemap 與搜尋索引，寫成一個新的版本目錄後原子切換 `current`。公開 API 與頁面都讀同一個版本。
+**公開內容的發布**：後台每次儲存後，PHP 從資料庫組出「公開快照」（`PublicationSnapshotBuilder`），交給 Node 的 `frontend/scripts/publish.mjs` 產生整站 HTML 與 sitemap，寫成一個新的版本目錄後原子切換 `current`；MariaDB 搜尋索引則由 PHP 的 `ContentPublication`／`SearchRepository` 寫入，使用相同發布版本識別。公開 API 與頁面都讀同一個版本。
 
 - 讀取時直接提供最近一次成功發布的版本，不再逐次比對資料庫。
-- 排程發布時間到、跨日（優惠到期）、換週（本週映演），以及直接改資料庫的情況，由 `publisher` 服務每 10 秒比對後重新產生，最多延遲約 10 秒。
+- 排程發布時間到、跨日（優惠到期）、換週（本週映演），以及直接改資料庫的情況，由 `publisher` 服務正常運作時每 10 秒比對後重新產生；產生時間與持續失敗可能延長更新時間，並非保證 10 秒內更新。
 - 發布失敗時繼續提供上一版，後台會顯示「已保存，公開同步失敗」並可重試；只有從未成功發布過時才回 503。
 
 （使用者 2026-11-03 選定，見 [設計提案與決定](archive/PUBLICATION-FAST-CHECK-PROPOSAL.md)。）

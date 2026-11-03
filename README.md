@@ -4,6 +4,8 @@ PHP API＋MariaDB＋原生 JavaScript／jQuery，使用 Docker 開發。階段�
 
 ## 先看這幾份文件
 
+- [程式碼導覽](docs/modules/code-navigation.md)：第一次看 code 的閱讀順序、頁面到資料庫的實例、各功能入口。
+
 - [全站導讀](docs/PROJECT-GUIDE.md)：目前的架構、資料夾、API、資料表、Docker 與常用操作。
 - [變更紀錄](docs/CHANGELOG.md)：每一輪實際完成的內容與驗證結果。
 - [後台操作指南](docs/ADMIN-OPERATING-GUIDE.md)／[正式server交接](docs/PRODUCTION-HANDOFF.md)。
