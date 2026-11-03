@@ -4,6 +4,11 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-04 SEO核取方塊與標籤對齊
+
+- 每頁覆寫中的清空關鍵字核取方塊改為label包住控制項與文字，同列頂端對齊、固定18×18，不再套用一般文字輸入框的間距與伸展。
+- 內建Browser確認桌面1440與手機390排版、點文字及Space切換、還原勾選值與保護頁禁用。沒有儲存網站設定；前端323項通過。圖片證據保留artifacts/admin-seo-checkbox-layout.png及admin-seo-checkbox-mobile.png，不入Git。只改版型，不改SEO值或API契約。
+
 ## 2026-11-04 後台換頁控制統一置中
 
 - 景點、電影、推薦行程清單及候選景點、合作店家、會員與稽核分頁統一使用pagination，補語意導航標籤與窄版換行。消息、優惠、管理員原有分頁沿用同樣式；儲存列位置不變。
