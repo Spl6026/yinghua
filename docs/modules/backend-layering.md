@@ -118,3 +118,11 @@ E-01／E-13：Request.json() 不得丟棄 PHP 將 JSON 數字屬性名轉成的�
 | 轉接器（Adapter） | `Adapters\*` 實作 `Contracts\*` | 外部服務（Node 產生器、SMTP、Google、檔案儲存、HTML 淨化）都藏在介面後，業務類別只依賴介面 |
 | 介面隔離（ISP） | `Contracts\PublishedSnapshot`、`Contracts\ContentRenderer` | 只需讀已發布快照的服務（例如 `PublishedPolicies`）依賴 `PublishedSnapshot`；發布流程才需要完整的 `ContentRenderer`（產生頁面、版本與發布鎖） |
 | 命令（Command） | `bin/console.php` | 每個 CLI 指令對應一個處理函式，放在同一份指令表；說明文字由指令表產生，新增指令只加一筆，不再串接 elseif |
+
+## 分層的必要性與待退場能力
+
+Controller／Service／Repository 分別處理 HTTP、使用案例與 SQL；ContentWriter 被多個管理模組共用；ContentEditor／AdminContentRecords 同時用於消息與優惠等不同實作；Clock、Transactions、GoogleHttp、ContentRenderer 等介面具有測試替身或外部依賴邊界。這些分工有實際用途，不能僅按介面數量判定過度設計。
+
+目前較明確的冗餘是已退出網站流程、仍以相容名義留存的兩個路由：`POST /api/v1/admin/attractions/content-preview` 與 `GET /api/v1/attractions/{slug}/google-summary`。它們仍可呼叫，並連帶保留 AttractionContentController、AttractionSummary、GoogleSummaryProvider、PlaceSummaryProvider、GoogleSummary、ExternalRequestSlot 與測試；現行 Google 匯入不需要這條鏈。處理時應先確認契約的退場範圍，再一併移除路由、組裝、專用類別與舊測試，不能只刪前端檔案就認為後端已清乾淨。
+
+Controller 中幾行相同的輸入／回應轉換仍保留明確型別，沒有必要只為消除這些小片段再加入通用 CRUD 基底類別、反射或任意參數配置。Composition／ApiControllers 雖集中多個依賴，仍是組裝入口，並非讓每個 Service 自行查找依賴的容器。
