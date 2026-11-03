@@ -133,7 +133,7 @@ PR 會由 GitHub Actions（`.github/workflows/checks.yml`）自動執行不需�
 | 景點、地圖匯入、營業時間、摘要補位 | [attractions](modules/attractions.md)、[maps-import](modules/maps-import.md)、[opening-hours](modules/opening-hours.md)、[attraction-content-fallback](modules/attraction-content-fallback.md) |
 | 電影與場次 | [films](modules/films.md) |
 | 消息、優惠、首頁 | [news-offers-admin](modules/news-offers-admin.md)、[public-content](modules/public-content.md) |
-| 推薦路線 | [recommended-routes](modules/recommended-routes.md) |
+| 推薦路線 | [recommended-routes](modules/recommended-routes.md)；後台站點由原生有序清單編號，標題不重複加序號 |
 | 會員收藏與行程 | [member-resources](modules/member-resources.md)、[member-itineraries](modules/member-itineraries.md) |
 | 圖片 | [media](modules/media.md) |
 | SEO、結構化資料、sitemap、搜尋 | [seo-settings](modules/seo-settings.md)、[search-index](modules/search-index.md)、[site-search](modules/site-search.md) |

@@ -8,7 +8,7 @@
 
 再看 `RecommendedRoutes::save()`：重新驗證 routes 權限 → exclusive 發布鎖 → transaction → 鎖主檔與版本 → 鎖有效景點 → Repository保存主檔及站點 → 稽核 → commit → 同步公開 HTML。`RouteWriteResult` 明確區分保存與發布，202不可當成未保存重送。刪除軟刪主檔並解除站點引用；不刪會員行程。
 
-公開資料經 `RecommendedRouteSelection::project()`，用同快照的已發布景點名稱及網址，跳過下架站，零有效站不公開。`PublicRecommendedRoutes` 只讀成功快照，與其他內容一樣在代數不符時503；不讓 API 與 HTML 各讀不同版本。
+公開資料經 `RecommendedRouteSelection::project()`，用同快照的已發布景點名稱及網址，跳過下架站，零有效站不公開。`PublicRecommendedRoutes` 與公開 HTML 使用最近一次成功發布的快照。重新發布失敗時繼續提供上一版，只有沒有成功快照時回503；更新由後台儲存或 publisher tick 重新發布。
 
 ## 檔案責任
 
@@ -28,7 +28,7 @@
 | frontend/assets/js/pages/route-form.js | 新增／編輯共用；景點搜尋分頁、上移下移、時間備註、未保存提示及衝突保留。 |
 | frontend/assets/js/core/route-view.js | 原型卡片、安全轉義、站點與選填時間說明。 |
 | frontend/pages/admin/routes.html、route-add.html、route-edit.html | 原型後台殼與真實表單；共用模板建置。 |
-| frontend/pages/routes.html、assets/css/phase10.css | 原型公開殼、站點排序控制及長文字重排。 |
+| frontend/pages/routes.html、assets/css/routes.css | 原型公開殼、站點排序控制及長文字重排。 |
 | frontend/scripts/publish.mjs、docker/nginx/default.conf | 同快照公開 HTML 與版本檢查路由。 |
 | backend/resources/openapi.json | 96個操作；新增路線輸入、輸出、錯誤與參數契約。 |
 | backend/tests/phase10_integration.py、phase10_contracts.py、tests/Unit/RecommendedRouteTest.php | 真MariaDB／HTTP、獨立契約、純規則測試。 |
@@ -41,3 +41,7 @@
 先備份資料庫，`docker compose exec -T app php bin/console.php db:migrate`；隔離驗收改用 app-test。`docker compose run --rm --no-deps frontend` 建置。PHP程式變更後依既有操作指南重新啟動 publisher；Nginx模板變更後重新啟動 web（測試為web-test）。不以重啟取代資料備份。正式server依同一 migration 與靜態／API路由配置，不能只上傳舊 dist。
 
 維持時間以分鐘保存，Excel未定義日期式路線詳情或可選結束時間，本輪不新增。完整會員一鍵套用、管理多份行程屬階段十一；來源路線資料可從公開 API取得，但本輪不寫本人行程。
+
+## 後台站點編號
+
+新增與編輯頁共用 `route-form.js`。站點用原生 `<ol>` 編號，標題只放站名及不可用提示，避免清單序號與標題重複。上移、下移及移除後依陣列重建清單，儲存仍以同一陣列順序送出；不改 API 或資料表。

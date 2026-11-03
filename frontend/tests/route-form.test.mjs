@@ -163,8 +163,17 @@ test('站點上移保留時間備註，邊界禁用且送出新次序', async ()
   const f = await fixture();
   await f.initialize();
   const stops = f.get('#route-stops');
+  // 編號由有序清單呈現，標題只包含站名；排序後也不能再加一組數字。
+  assert.deepEqual(
+    stops.children.map(row => row.querySelector('h2').textContent),
+    ['第一站', '第二站']
+  );
   assert.equal(stops.children[0].querySelectorAll('button')[0].disabled, true);
   await stops.children[1].querySelectorAll('button')[0].emit('click');
+  assert.deepEqual(
+    stops.children.map(row => row.querySelector('h2').textContent),
+    ['第二站', '第一站']
+  );
   await f.form.emit('submit');
   assert.deepEqual(
     Array.from(f.state.saves[0].body.stops, x => x.attractionId),

@@ -52,7 +52,7 @@ export async function initializeRouteForm(identity, page) {
         heading = element(
           'h2',
           {},
-          `${index + 1}. ${stop.name}${stop.available === false ? '（不可用，請移除或更換）' : ''}`
+          `${stop.name}${stop.available === false ? '（不可用，請移除或更換）' : ''}`
         );
       row.append(heading);
       const fields = element('div', { className: 'admin-form-grid' });
