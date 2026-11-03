@@ -1,15 +1,11 @@
 // 草稿與已保存版本分開管理；登入者改變時會清除前一人的私人草稿。
 export class TripEditorState {
-  constructor(api, readIdentity, newId = () => crypto.randomUUID()) {
+  constructor(api, readIdentity) {
     this.api = api;
     this.readIdentity = readIdentity;
-    this.newId = newId;
     this.generation = 0;
     this.busy = false;
     this.loading = false;
-    this.page = 1;
-    this.total = 0;
-    this.summaries = [];
     this.reset();
   }
   reset() {
@@ -21,10 +17,6 @@ export class TripEditorState {
     this.dirty = false;
     this.stale = false;
     this.uncertain = false;
-    this.currentId = null;
-    this.pendingCreateId = null;
-    this.summaries = [];
-    this.total = 0;
   }
   async perform(action, writing = false) {
     if (this.busy || this.loading) throw new Error('請等待目前操作完成。');
@@ -70,57 +62,14 @@ export class TripEditorState {
     this.dirty = false;
     this.stale = false;
     this.uncertain = false;
-    if (trip.isCurrent) this.currentId = trip.id;
   }
-  async list(page = this.page) {
-    const data = await this.perform(() => this.api.list(page));
-    this.summaries = data.items;
-    this.total = data.total;
-    this.page = data.page;
-    this.currentId = data.currentId;
-    return data;
-  }
-  async load() {
-    const data = await this.list();
-    if (data.currentId) {
-      const result = await this.perform(() => this.api.get(data.currentId));
-      this.adopt(result.itinerary);
-    } else {
-      this.trip = null;
-      this.draft = null;
-      this.loaded = true;
-      this.dirty = false;
-      this.stale = false;
-      this.uncertain = false;
-    }
-  }
-  /** 開啟指定行程來編輯；不是目前行程時順便設為目前行程，卡片上的「加入行程」才會加到同一份。 */
+  /** 開啟指定行程；非目前行程時先選取，讓新增景點入口對應到這一份。 */
   async edit(id) {
-    const data = await this.list();
-    if (data.currentId === id) {
-      const result = await this.perform(() => this.api.get(id));
-      this.adopt(result.itinerary);
-    } else await this.open(id);
-  }
-  async afterWrite(trip) {
-    this.adopt(trip);
-    try {
-      await this.list(1);
-    } catch (error) {
-      error.saved = true;
-      throw error;
-    }
-  }
-  async create() {
-    this.pendingCreateId ||= this.newId();
-    const result = await this.perform(() => this.api.create({ id: this.pendingCreateId }), true);
-    this.pendingCreateId = null;
-    await this.afterWrite(result.itinerary);
-  }
-  async open(id) {
     const read = await this.perform(() => this.api.get(id));
-    const result = await this.perform(() => this.api.select(id, read.itinerary.version), true);
-    await this.afterWrite(result.itinerary);
+    const result = read.itinerary.isCurrent
+      ? read
+      : await this.perform(() => this.api.select(id, read.itinerary.version), true);
+    this.adopt(result.itinerary);
   }
   async save() {
     if (!this.trip || !this.draft || this.stale || this.uncertain)
@@ -136,25 +85,12 @@ export class TripEditorState {
       })),
     };
     const result = await this.perform(() => this.api.save(this.trip.id, body), true);
-    await this.afterWrite(result.itinerary);
-  }
-  async removeTrip() {
-    if (!this.trip) throw new Error('請先開啟行程。');
-    await this.perform(() => this.api.delete(this.trip.id, this.trip.version), true);
-    this.trip = null;
-    this.draft = null;
-    this.dirty = false;
-    try {
-      await this.load();
-    } catch (error) {
-      error.saved = true;
-      throw error;
-    }
+    this.adopt(result.itinerary);
   }
   async apply(routeId) {
     if (!this.trip) throw new Error('請先新增或開啟行程。');
     const result = await this.perform(() => this.api.apply(this.trip.id, routeId, this.trip.version), true);
-    await this.afterWrite(result.itinerary);
+    this.adopt(result.itinerary);
   }
   add(place) {
     if (!this.draft) throw new Error('請先新增或開啟行程。');

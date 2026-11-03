@@ -76,18 +76,6 @@ async function fixture(page, search = '', preset = {}) {
     windowEvents = new Map();
   const api = {
     favorites: async () => ({ items: [], nextCursor: null }),
-    itinerary: async () => {
-      data.reads++;
-      return { itinerary: data.trip, nextCursor: null };
-    },
-    addStop: async (id, version) => {
-      data.writes.push({ id, version });
-      return { version: version + 1 };
-    },
-    removeStop: async (id, version) => {
-      data.writes.push({ id, version });
-      return { version: version + 1 };
-    },
   };
   const document = {
     hidden: false,
@@ -259,7 +247,7 @@ test('新增行程已保存但回應遺失，重試沿用相同 ID，不建立�
   assert.deepEqual(f.data.assigned, ['/planner.html?edit=' + requests[0]]);
 });
 
-test('行程保存成功後讀取失敗，仍提示已保存而非重送', async () => {
+test('行程儲存不再因無關的清單讀取失敗而報錯', async () => {
   const f = await fixture('planner', '?edit=trip-a', { trip: tripA([{ attractionId: 'x' }]) });
   f.trips.list = async () => {
     throw new Error('讀取失敗');
@@ -267,7 +255,7 @@ test('行程保存成功後讀取失敗，仍提示已保存而非重送', async
   f.node('#trip-form').emit('submit');
   await settle();
   assert.equal(f.data.writes.length, 1);
-  assert.match(f.node('#trip-status').textContent, /已保存.*讀取失敗/);
+  assert.match(f.node('#trip-status').textContent, /行程已儲存/);
   assert.equal(f.node('#itinerary-list').children.length, 1);
   assert.equal(f.node('#reload-trip').disabled, false);
 });
@@ -314,7 +302,7 @@ test('初次載入、重新聚焦與背景讀取失敗不把焦點送到頁尾',
   f.windowEvents.get('focus')();
   await settle();
   assert.notEqual(f.node('#trip-status').focused, true);
-  f.trips.list = async () => {
+  f.trips.get = async () => {
     throw new Error('背景讀取失敗');
   };
   f.windowEvents.get('focus')();

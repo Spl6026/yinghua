@@ -4,6 +4,12 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-03 精簡會員行程編輯器
+
+- 刪除TripEditorState拆頁前的新增／刪除／整份清單方法與無人讀取的狀態。開啟直接讀指定行程，非目前行程才選取；保存與套用採用回應，不再額外讀清單。新增、刪除仍由總覽與詳情頁負責。
+- member-resources-api.js只保留收藏，移除無人使用且缺itineraryId的舊站點封裝；後端目前行程API保留。沒有修改權限、API、資料表或環境設定。
+- 前端323項及Prettier通過，包含不讀清單、指定行程選取、草稿／衝突／登入到期／換帳號與新增重試；真DB行程92項、目前行程102項／56契約通過。自有fixture已清理；本輪未完成實際Browser畫面驗收。
+
 ## 2026-11-03 移除舊 Google 即時簡介與補位預覽 API
 
 - 依使用者授權刪除兩個已無現行頁面使用的API、六個專用PHP類別／介面及專用探針／測試，連同路由、依賴組裝、OpenAPI及google-pending來源標記一起移除。HTTP契約115降為113，資料表、migration、Google匯入及金鑰設定不變。
