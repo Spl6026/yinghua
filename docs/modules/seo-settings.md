@@ -89,3 +89,7 @@ python backend/tests/seo_publication_integration.py --dependency-path .cache/val
 [policy-pages.mjs](../../frontend/scripts/policy-pages.mjs) 以文字編碼顯示既有 TERMS_VERSION；build 容器轉傳同名既有變數，公開產頁使用 ContentPublication 的 policyVersion，兩者不猜測新版本。auth.js 以真實 auth configuration 更新註冊說明中的版本；不改寫 member_consents 歷史。NodeContentRenderer 納入新模板 helper 的雜湊。共 67 固定頁，仍為 71 API／33 表／18 migration。
 
 版本與安全編碼有 Node 測試及實際建置測試；`python backend/tests/policy_pages_integration.py` 唯讀檢查實際公開頁／註冊連結／當前版本與同意紀錄數不變，不接受條款或建立新會員。本機說明不代表正式條款驗收通過。
+
+## 頁面覆寫的核取方塊
+
+seo-override-row.js將「清空此頁關鍵字（不繼承）」的input與文字放在同一個label；seo-settings.css以同列對齊、固定18px方塊及窄版文字換行排版，避免一般表單直排與padding把核取方塊撐開。點文字或聚焦後按Space均可切換；保護頁維持disabled，資料意義與保存流程不變。

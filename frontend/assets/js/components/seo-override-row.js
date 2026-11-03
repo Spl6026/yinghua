@@ -68,9 +68,10 @@ export function seoOverrideRow({ target, existing = {}, label = '', page = {}, i
   clearKeywords.checked = !page.protected && existing.keywords === '';
   clearKeywords.disabled = Boolean(page.protected);
   if (page.protected) clearKeywords.dataset.seoProtected = 'true';
-  const clearLabel = element('label', { for: clearKeywords.id }, '清空此頁關鍵字（不繼承）');
+  const clearLabel = element('label', { for: clearKeywords.id, className: 'seo-checkbox-label' });
+  clearLabel.append(clearKeywords, element('span', {}, '清空此頁關鍵字（不繼承）'));
   const clearWrap = element('div', { className: 'admin-field full' });
-  clearWrap.append(clearKeywords, clearLabel);
+  clearWrap.append(clearLabel);
   grid.append(clearWrap);
   const note = element(
     'p',

@@ -1,5 +1,9 @@
 # 前端版型與程式閱讀
 
+## 後台分頁的共用排版
+
+後台清單、推薦行程的候選景點、優惠的合作店家搜尋，以及營運稽核的上一頁／下一頁統一使用 `nav.pagination`。`assets/css/states.css` 負責水平與垂直置中，窄螢幕可換行；頁碼與總數使用相同容器，不再混用靠右的 `admin-form-actions` 或靠左的 `route-picker-actions`。儲存／取消列仍維持原本表單操作樣式。
+
 ## 現行行程程式的責任
 
 - trip-overview.js 負責清單、分頁與新增；trip-detail.js 負責閱讀、選為目前行程及刪除。
