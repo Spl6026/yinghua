@@ -25,7 +25,8 @@ export async function initializeTripOverview({ intent }) {
     total = 0,
     busy = false,
     request = 0,
-    memberId = null;
+    memberId = null,
+    pendingCreateId = null;
   const pending = { ...intent };
 
   function controls() {
@@ -50,7 +51,10 @@ export async function initializeTripOverview({ intent }) {
         return;
       }
       // 換了登入身分時，先清掉前一人的行程，避免短暫顯示別人的資料。
-      if (memberId && member.id !== memberId) list.replaceChildren();
+      if (memberId && member.id !== memberId) {
+        list.replaceChildren();
+        pendingCreateId = null;
+      }
       memberId = member.id;
       const data = await itinerariesApi.list(target);
       if (current !== request) return;
@@ -116,7 +120,9 @@ export async function initializeTripOverview({ intent }) {
     controls();
     status(message, '建立行程中…');
     try {
-      const { itinerary } = await itinerariesApi.create({ id: crypto.randomUUID() });
+      // 回應遺失不代表建立失敗；重試沿用同一識別，讓後端回傳已建立的行程。
+      pendingCreateId ||= crypto.randomUUID();
+      const { itinerary } = await itinerariesApi.create({ id: pendingCreateId });
       location.assign(tripEditUrl(itinerary.id, pending));
     } catch (error) {
       if (!expired(error)) status(message, error.message, true);

@@ -134,7 +134,7 @@ PR 會由 GitHub Actions（`.github/workflows/checks.yml`）自動執行不需�
 | 電影與場次 | [films](modules/films.md) |
 | 消息、優惠、首頁 | [news-offers-admin](modules/news-offers-admin.md)、[public-content](modules/public-content.md) |
 | 推薦路線 | [recommended-routes](modules/recommended-routes.md)；後台站點由原生有序清單編號，標題不重複加序號 |
-| 會員收藏與行程 | [member-resources](modules/member-resources.md)、[member-itineraries](modules/member-itineraries.md) |
+| 會員收藏與行程 | [member-resources](modules/member-resources.md)、[member-itineraries](modules/member-itineraries.md)；總覽新增失敗重試沿用同一請求 ID |
 | 圖片 | [media](modules/media.md) |
 | SEO、結構化資料、sitemap、搜尋 | [seo-settings](modules/seo-settings.md)、[search-index](modules/search-index.md)、[site-search](modules/site-search.md) |
 | 一般設定、條款、會員查詢、儀表板 | [general-site-settings](modules/general-site-settings.md)、[member-directory](modules/member-directory.md)、[operations-overview](modules/operations-overview.md) |

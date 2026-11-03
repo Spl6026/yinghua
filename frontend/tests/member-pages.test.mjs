@@ -240,6 +240,25 @@ test('行程內容只讀取不寫入，編輯按鈕連到同一份行程的編�
   assert.equal(f.node('#trip-detail-edit').hidden, false);
 });
 
+test('新增行程已保存但回應遺失，重試沿用相同 ID，不建立第二份', async () => {
+  const f = await fixture('planner');
+  const records = new Map();
+  const requests = [];
+  f.trips.create = async ({ id }) => {
+    requests.push(id);
+    if (!records.has(id)) records.set(id, { id, title: '', items: [], version: 1 });
+    if (requests.length === 1) throw Object.assign(new Error('連線中斷'), { status: 0 });
+    return { itinerary: records.get(id) };
+  };
+  await f.node('#overview-new-trip').emit('click');
+  assert.equal(records.size, 1);
+  assert.equal(f.node('#overview-new-trip').disabled, false);
+  await f.node('#overview-new-trip').emit('click');
+  assert.equal(requests[1], requests[0]);
+  assert.equal(records.size, 1);
+  assert.deepEqual(f.data.assigned, ['/planner.html?edit=' + requests[0]]);
+});
+
 test('行程保存成功後讀取失敗，仍提示已保存而非重送', async () => {
   const f = await fixture('planner', '?edit=trip-a', { trip: tripA([{ attractionId: 'x' }]) });
   f.trips.list = async () => {
