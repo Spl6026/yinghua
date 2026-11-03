@@ -122,7 +122,9 @@ async function auditPanel(host, message) {
   head.append(row);
   table.append(head, rows);
   scroll.append(table);
-  panel.append(scroll, note, previous, next);
+  const pager = element('nav', { className: 'pagination', 'aria-label': '操作稽核分頁' });
+  pager.append(previous, next);
+  panel.append(scroll, note, pager);
   host.append(panel);
   function controls() {
     previous.disabled = busy || page === 1;
