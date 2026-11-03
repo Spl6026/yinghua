@@ -20,6 +20,10 @@
 
 舊的「目前行程」站點 API（`PUT／DELETE /api/v1/me/itineraries/current/items/{id}`）原本只靠版本號判斷；改為已有行程時（version 大於 0）必須同時送 `itineraryId`，且要等於目前行程，否則回 409。現有介面不使用這組 API（景點卡片的「加入行程」會帶到行程頁選擇）。
 
+## 編輯器的資料請求
+
+TripEditorState只讀寫指定行程，不再保留總覽清單、頁碼、新增與刪除行程方法。edit(id)直接取得該行程，只有非目前行程才呼叫select；save／apply採用伺服器回應，不再讀取無關清單。保存前後仍重新核對登入者，401保留同帳號草稿，409與網路結果未知仍阻止盲目重送。
+
 ## 先理解資料流
 
 瀏覽器 planner → `itineraries-api.js` → API Controller → `MemberItineraries` Service → `ItineraryRepository` → MariaDB。Controller只處理HTTP及DTO；Service組織所有權、交易、版本與可用性；Repository只執行綁參數SQL。`Composition.php`建構子注入依賴。沿用[架構文件](../ARCHITECTURE.md)既有Service Layer／Repository／DTO慣例，沒有PHP HTML View或另一套會員身分系統。

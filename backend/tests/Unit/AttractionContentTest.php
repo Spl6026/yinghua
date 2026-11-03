@@ -11,7 +11,7 @@ class AttractionContentTest extends TestCase
 {
     public function testAuthoredValuesWinAndAreNotRewritten(): void
     {
-        $value = AttractionContentPolicy::select('自填摘要', "自填介紹\n第二行", true);
+        $value = AttractionContentPolicy::select('自填摘要', "自填介紹\n第二行");
         self::assertSame('自填摘要', $value->summary);
         self::assertSame("自填介紹\n第二行", $value->description);
         self::assertSame(['summary' => 'authored', 'description' => 'authored'], $value->sources());
@@ -20,7 +20,7 @@ class AttractionContentTest extends TestCase
     public function testExcerptUsesUnicodeAndDoesNotChangeDescription(): void
     {
         $description = "介紹\n\n" . str_repeat('竹', 130);
-        $value = AttractionContentPolicy::select("\n　", $description, false);
+        $value = AttractionContentPolicy::select("\n　", $description);
         self::assertSame(120, mb_strlen($value->summary));
         self::assertStringStartsWith('介紹 竹', $value->summary);
         self::assertStringEndsWith('…', $value->summary);
@@ -28,10 +28,9 @@ class AttractionContentTest extends TestCase
         self::assertSame('description-excerpt', $value->summarySource);
     }
 
-    public function testEmptyDescriptionOnlyRequestsGoogleWhenLinked(): void
+    public function testEmptyDescriptionHasNoDeferredExternalSource(): void
     {
-        self::assertSame('google-pending', AttractionContentPolicy::select('', '', true)->descriptionSource);
-        self::assertSame('empty', AttractionContentPolicy::select('', '', false)->descriptionSource);
-        self::assertSame('自填', AttractionContentPolicy::select('自填', '', true)->summary);
+        self::assertSame('empty', AttractionContentPolicy::select('', '')->descriptionSource);
+        self::assertSame('自填', AttractionContentPolicy::select('自填', '')->summary);
     }
 }

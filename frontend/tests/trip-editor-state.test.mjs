@@ -29,28 +29,15 @@ function fixture() {
       data.trip = { ...data.trip, ...body, version: body.version + 1 };
       return { itinerary: data.trip };
     },
-    create: async body => {
-      data.writes.push(body);
-      if (data.error) throw data.error;
-      data.trip = { ...original, id: body.id };
-      return { itinerary: data.trip };
-    },
     select: async () => ({ itinerary: data.trip }),
-    delete: async () => {
-      data.currentId = null;
-    },
     apply: async () => ({ itinerary: { ...data.trip, title: '推薦名稱', items: [] } }),
   };
-  const state = new TripEditorState(
-    api,
-    async () => data.member,
-    () => 'stable-id'
-  );
+  const state = new TripEditorState(api, async () => data.member);
   return { data, api, state, original };
 }
 test('站點排序保留時間備註且只在保存後改server版本', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   assert.equal(f.state.move(0, -1), false);
   f.state.move(1, -1);
   assert.equal(f.data.writes.length, 0);
@@ -66,7 +53,7 @@ test('站點排序保留時間備註且只在保存後改server版本', async ()
 });
 test('409保留草稿且不能重送直到明確重新載入', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   f.state.draft.title = '保留';
   f.state.dirty = true;
   f.data.error = Object.assign(new Error('衝突'), { status: 409 });
@@ -76,34 +63,37 @@ test('409保留草稿且不能重送直到明確重新載入', async () => {
   await assert.rejects(f.state.save());
   assert.equal(f.data.writes.length, 1);
   f.data.error = null;
-  await f.state.load();
+  await f.state.edit('t');
   assert.equal(f.state.draft.title, '原名稱');
   assert.equal(f.state.stale, false);
 });
-test('保存後清單讀取失敗仍保留已保存版本，不冒稱保存失敗', async () => {
+test('保存只採用回應，不重新取得無關清單', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   f.data.listError = true;
-  await assert.rejects(f.state.save(), error => error.saved === true);
+  await f.state.save();
   assert.equal(f.state.trip.version, 4);
   assert.equal(f.state.dirty, false);
+  assert.equal(f.data.lists, 0);
 });
-test('新增網路結果未知重試使用同一ID', async () => {
+
+test('開啟非目前行程時比對版本後選取，但不讀取整份清單', async () => {
   const f = fixture();
-  f.data.error = Object.assign(new Error('斷線'), { status: 0 });
-  await assert.rejects(f.state.create());
-  await assert.rejects(f.state.create());
-  assert.deepEqual(
-    f.data.writes.map(body => body.id),
-    ['stable-id', 'stable-id']
-  );
-  f.data.error = null;
-  await f.state.create();
-  assert.equal(f.state.trip.id, 'stable-id');
+  f.data.trip.isCurrent = false;
+  const selections = [];
+  f.api.select = async (id, version) => {
+    selections.push({ id, version });
+    return { itinerary: { ...f.data.trip, isCurrent: true } };
+  };
+  await f.state.edit('t');
+  assert.deepEqual(selections, [{ id: 't', version: 3 }]);
+  assert.equal(f.state.trip.isCurrent, true);
+  assert.equal(f.data.lists, 0);
 });
+
 test('寫入途中換帳號清除原私人草稿', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   f.api.save = async () => {
     f.data.member = { id: 'b' };
     return { itinerary: f.original };
@@ -114,7 +104,7 @@ test('寫入途中換帳號清除原私人草稿', async () => {
 });
 test('同帳號登入到期保留草稿，恢復後由使用者再次保存', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   f.state.draft.title = '未存';
   f.state.dirty = true;
   f.data.member = null;
@@ -127,7 +117,7 @@ test('同帳號登入到期保留草稿，恢復後由使用者再次保存', as
 });
 test('新增景點去重，移除與邊界移動不破壞其餘站點', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   assert.equal(f.state.add({ id: 'a', name: '甲' }), false);
   f.state.add({ id: 'c', name: '丙' });
   assert.equal(f.state.draft.items.length, 3);
@@ -140,7 +130,7 @@ test('新增景點去重，移除與邊界移動不破壞其餘站點', async ()
 });
 test('讀取行程不會自動套用推薦或寫入', async () => {
   const f = fixture();
-  await f.state.load();
+  await f.state.edit('t');
   assert.equal(f.data.writes.length, 0);
   assert.equal(f.state.draft.items.length, 2);
 });

@@ -33,7 +33,7 @@ class GooglePlaceMapper
         }
         $summary = $value['editorialSummary'] ?? null;
         $summaryText = is_array($summary) ? ($summary['text'] ?? null) : null;
-        // 原文只回傳給管理員參考，不截斷、不改寫，也不存進網站介紹。
+        // 候選保留完整原文；管理員確認帶入時才補空白欄位，解析本身不保存。
         $editorial = is_string($summaryText) && mb_check_encoding($summaryText, 'UTF-8')
             && mb_strlen($summaryText) <= 20000 && !str_contains($summaryText, "\0") ? $summaryText : '';
         $attributions = [];

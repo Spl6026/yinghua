@@ -1,15 +1,10 @@
 # 前端版型與程式閱讀
 
-## 現行程式的可精簡範圍
+## 現行行程程式的責任
 
-行程已拆成總覽、詳情與編輯；下方早期階段記錄不是目前所有入口的使用方式。閱讀時留意：
-
-- [trip-editor-state.js](../../frontend/assets/js/core/trip-editor-state.js) 的 create()／removeTrip()／load() 沒有現行頁面直接呼叫，主要由舊狀態單元測試覆蓋；新增與刪除現由 trip-overview／trip-detail 處理。page／total／summaries 也沒有現行編輯頁消費者，屬拆頁後待精簡的責任。
-- afterWrite() 在採用保存回應後又讀取清單，結果只供上述狀態。可評估讓編輯器只讀寫指定行程，避免每次保存多一個清單請求；仍須保留本人重新驗證與「已保存但後續讀取失敗」的正確處理。
-- [member-resources-api.js](../../frontend/assets/js/api/member-resources-api.js) 的 itinerary／addStop／removeStop 沒有現行業務呼叫者；後兩者只傳 version，但後端現已要求 version>0 時帶 itineraryId。不要拿這組過時封裝接新功能；現行頁面使用 itineraries-api.js。
-
-這些是待清理項，不代表已刪除。api-client、admin-resource、admin-form、公開內容類型對照及草稿／保存版本分離均有實際共用用途，不能因檔案小就直接合併。
-
+- trip-overview.js 負責清單、分頁與新增；trip-detail.js 負責閱讀、選為目前行程及刪除。
+- [trip-editor-state.js](../../frontend/assets/js/core/trip-editor-state.js) 只負責指定行程的開啟、草稿、保存、套用與站點編排；已移除舊的新增／刪除／整份清單狀態。開啟直接GET該份行程，非目前行程才選取；保存直接採用回應，不另外讀取清單。操作前後的本人重新驗證仍保留。
+- [member-resources-api.js](../../frontend/assets/js/api/member-resources-api.js) 只提供收藏操作；會員行程呼叫統一走 itineraries-api.js，不再保留缺少itineraryId的舊封裝。
 
 日期：2026-10-14。`U-05` 要求沿用原始交付的排版，`E-12` 是前端建置與唯讀內容快照，`E-14` 是中文閱讀與介面狀態補充。沒有新增 API 或資料表。
 

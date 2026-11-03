@@ -9,7 +9,6 @@ use Yinghua\Adapters\CurlGoogleHttp;
 use Yinghua\Composition\SharedServices;
 use Yinghua\Adapters\GoogleOpeningHours;
 use Yinghua\Adapters\GooglePlaceMapper;
-use Yinghua\Adapters\GoogleSummaryProvider;
 use Yinghua\Adapters\HtmlPurifierSanitizer;
 use Yinghua\Adapters\LocalImageStorage;
 use Yinghua\Adapters\NodeContentRenderer;
@@ -25,7 +24,6 @@ use Yinghua\Contracts\ContentEditor;
 use Yinghua\Controllers\AdminController;
 use Yinghua\Controllers\ApiControllers;
 use Yinghua\Controllers\AdminContentController;
-use Yinghua\Controllers\AttractionContentController;
 use Yinghua\Controllers\AttractionController;
 use Yinghua\Controllers\AuthController;
 use Yinghua\Controllers\CurrentItineraryController;
@@ -62,7 +60,6 @@ use Yinghua\Repositories\AccountRepository;
 use Yinghua\Repositories\AttractionRepository;
 use Yinghua\Repositories\Database;
 use Yinghua\Repositories\EventRepository;
-use Yinghua\Repositories\ExternalRequestSlot;
 use Yinghua\Repositories\FavoriteRepository;
 use Yinghua\Repositories\FilmRepository;
 use Yinghua\Repositories\FilmScreeningRepository;
@@ -87,7 +84,6 @@ use Yinghua\Services\AdminContentManagement;
 use Yinghua\Services\AdminPreview;
 use Yinghua\Services\ApplicationHealth;
 use Yinghua\Services\AttractionManagement;
-use Yinghua\Services\AttractionSummary;
 use Yinghua\Services\Authorization;
 use Yinghua\Services\ContentImporter;
 use Yinghua\Services\ContentPublication;
@@ -219,7 +215,7 @@ readonly class Composition
     /**
      * 景點、電影、推薦路線、媒體與地圖：後台管理與對應的公開讀取。
      *
-     * @return array{attractions:AttractionController,attractionContent:AttractionContentController,publicAttractions:PublicAttractionController,media:MediaController,maps:MapController,films:PublicFilmController,filmAdmin:FilmController,recommendedRoutes:RecommendedRouteController,neighbors:PublicNeighborController}
+     * @return array{attractions:AttractionController,publicAttractions:PublicAttractionController,media:MediaController,maps:MapController,films:PublicFilmController,filmAdmin:FilmController,recommendedRoutes:RecommendedRouteController,neighbors:PublicNeighborController}
      */
     private function placeControllers(SharedServices $s): array
     {
@@ -235,14 +231,6 @@ readonly class Composition
                 $s->publication,
                 new GooglePlaceLinkPolicy(),
             )),
-            // 摘要補位預覽與即時取得的 Google 原文分開處理，不另存資料表。
-            'attractionContent' => new AttractionContentController(new AttractionSummary(
-                $publicAttractions,
-                $s->attractionRecords,
-                new GoogleSummaryProvider(new CurlGoogleHttp($mapPolicy), $this->config),
-                $s->limiter,
-                new ExternalRequestSlot($s->database),
-            ), $s->authorization),
             'publicAttractions' => new PublicAttractionController($publicAttractions, $s->publication, $s->detailUrls),
             'media' => new MediaController(
                 new MediaManagement(

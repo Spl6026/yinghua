@@ -61,7 +61,7 @@
 | `Contracts/`、`Adapters/` | 外部服務介面與實作（Node 發布、SMTP、Google、圖片儲存、HTML 淨化） |
 | `Exceptions/`、`Support/` | `ErrorCode` 列舉與錯誤、UUID／JSON／時間等工具 |
 
-- 路由全部在 `backend/config/routes.php`；API 契約在 `backend/resources/openapi.json`（115 個操作，測試會以它驗證回應）。
+- 路由全部在 `backend/config/routes.php`；API 契約在 `backend/resources/openapi.json`（113 個操作，測試會以它驗證回應）。
 - CLI：`backend/bin/console.php`，指令表見 `php bin/console.php help`（migrate、seed、發布、匯入、清理過期資料等）。
 
 ## 五、前端（`frontend/`）

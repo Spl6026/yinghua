@@ -1,5 +1,4 @@
 """以測試自有的 yinghua_test 資料，驗證內容備援的 HTTP、MariaDB、發布與回應契約。"""
-import copy
 import json
 import socket
 import sys
@@ -58,30 +57,19 @@ try:
     item = value['attraction']
     check('excerpt 120 Unicode chars', len(item['summary']) == 120 and item['summary'].endswith('…'))
     check('source and authored values explicit', item['contentSource']['summary'] == 'description-excerpt' and item['authoredContent']['summary'] == '')
-    preview = {'summary': '', 'description': item['description'], 'linked': False}
-    shown, _ = call(admin, 'POST', '/api/v1/admin/attractions/content-preview', preview)
-    check('preview matches published rule', shown['summary'] == item['summary'])
-    check('preview rejects missing CSRF', admin.call('POST', '/api/v1/admin/attractions/content-preview', preview, csrf=False)[0] == 403)
-    check('preview rejects foreign Origin', admin.call('POST', '/api/v1/admin/attractions/content-preview', preview, extra={'Origin': 'https://attacker.test'})[0] == 403)
     save('', '新的介紹')
     check('description edits update excerpt', call(guest, 'GET', public, route='/api/v1/attractions/{slug}')[0]['attraction']['summary'] == '新的介紹')
     save('自填摘要', '新的介紹')
     check('authored summary wins', call(guest, 'GET', public, route='/api/v1/attractions/{slug}')[0]['attraction']['summary'] == '自填摘要')
     save('', '')
-    summary, headers = call(guest, 'GET', public + '/google-summary', route='/api/v1/attractions/{slug}/google-summary')
-    check('unlinked safe empty state', summary['status'] == 'unavailable' and summary['text'] == '')
-    check('never cache external text', headers.get('Cache-Control') == 'no-store')
-    call(guest, 'GET', public + '/google-summary?placeId=ChIarbitrary', expected=422, route='/api/v1/attractions/{slug}/google-summary')
-    call(guest, 'GET', '/api/v1/attractions/not-found-owned/google-summary', expected=404, route='/api/v1/attractions/{slug}/google-summary')
-    bad = copy.deepcopy(preview);bad['description'] = 123
-    call(admin, 'POST', '/api/v1/admin/attractions/content-preview', bad, expected=422)
-    fixture("UPDATE admin_role_permissions a JOIN permissions p ON a.permission_id=p.id SET a.allowed=(p.action_key='view') WHERE a.admin_id=" + literal(state['adminId']) + " AND p.module_key='attractions'")
-    call(admin, 'POST', '/api/v1/admin/attractions/content-preview', preview, expected=403)
-    fixture('UPDATE admin_role_permissions SET allowed=1 WHERE admin_id=' + literal(state['adminId']))
-    fixture("UPDATE attractions SET status='draft',version=version+1 WHERE id=" + literal(state['placeId']));publish()
-    call(guest, 'GET', public + '/google-summary', expected=404, route='/api/v1/attractions/{slug}/google-summary')
+    empty, _ = call(guest, 'GET', public, route='/api/v1/attractions/{slug}')
+    check('empty introduction has no deferred Google source', empty['attraction']['contentSource']['description'] == 'empty')
+    check('retired preview route is gone', admin.call('POST', '/api/v1/admin/attractions/content-preview', {})[0] == 404)
+    check('retired external summary route is gone', guest.call('GET', public + '/google-summary')[0] == 404)
+    check('save still rejects missing CSRF', admin.call('PUT', path, {}, csrf=False)[0] == 403)
+    check('save still rejects foreign Origin', admin.call('PUT', path, {}, extra={'Origin': 'https://attacker.test'})[0] == 403)
+
 finally:
-    fixture('UPDATE admin_role_permissions SET allowed=1 WHERE admin_id=' + literal(state['adminId']))
     fixture("UPDATE attractions SET status='published',version=version+1 WHERE id=" + literal(state['placeId']));publish()
 
 connect = socket.create_connection

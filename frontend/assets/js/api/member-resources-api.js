@@ -7,16 +7,4 @@ export const memberResourcesApi = {
   favoriteStatus: ids => api('/api/v1/me/favorites/status?' + new URLSearchParams({ ids: ids.join(',') })),
   saveFavorite: (id, saved) =>
     api('/api/v1/me/favorites/' + encodeURIComponent(id), { method: saved ? 'PUT' : 'DELETE' }),
-  itinerary: (cursor = '', pageSize = 50) =>
-    api('/api/v1/me/itineraries/current?' + new URLSearchParams({ cursor, pageSize })),
-  addStop: (id, version) =>
-    api('/api/v1/me/itineraries/current/items/' + encodeURIComponent(id), {
-      method: 'PUT',
-      body: { version },
-    }),
-  removeStop: (id, version) =>
-    api('/api/v1/me/itineraries/current/items/' + encodeURIComponent(id), {
-      method: 'DELETE',
-      body: { version },
-    }),
 };
