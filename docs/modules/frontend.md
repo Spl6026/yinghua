@@ -1,5 +1,16 @@
 # 前端版型與程式閱讀
 
+## 現行程式的可精簡範圍
+
+行程已拆成總覽、詳情與編輯；下方早期階段記錄不是目前所有入口的使用方式。閱讀時留意：
+
+- [trip-editor-state.js](../../frontend/assets/js/core/trip-editor-state.js) 的 create()／removeTrip()／load() 沒有現行頁面直接呼叫，主要由舊狀態單元測試覆蓋；新增與刪除現由 trip-overview／trip-detail 處理。page／total／summaries 也沒有現行編輯頁消費者，屬拆頁後待精簡的責任。
+- afterWrite() 在採用保存回應後又讀取清單，結果只供上述狀態。可評估讓編輯器只讀寫指定行程，避免每次保存多一個清單請求；仍須保留本人重新驗證與「已保存但後續讀取失敗」的正確處理。
+- [member-resources-api.js](../../frontend/assets/js/api/member-resources-api.js) 的 itinerary／addStop／removeStop 沒有現行業務呼叫者；後兩者只傳 version，但後端現已要求 version>0 時帶 itineraryId。不要拿這組過時封裝接新功能；現行頁面使用 itineraries-api.js。
+
+這些是待清理項，不代表已刪除。api-client、admin-resource、admin-form、公開內容類型對照及草稿／保存版本分離均有實際共用用途，不能因檔案小就直接合併。
+
+
 日期：2026-10-14。`U-05` 要求沿用原始交付的排版，`E-12` 是前端建置與唯讀內容快照，`E-14` 是中文閱讀與介面狀態補充。沒有新增 API 或資料表。
 
 2026-10-23 複驗補充（U-05／E-14）：真實「更改密碼／登出」加入頂列後，`phase2.css` 的 `.admin-topbar>.admin-preview` 保持「查看網站 ↗」完整文字，避免窄螢幕箭頭單獨換行。原型 style.css 不變，頁名仍可依可用寬度換行。

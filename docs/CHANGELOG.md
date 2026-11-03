@@ -4,6 +4,12 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-03 冗餘與過度設計審查
+
+- 掃描 backend/src 的292個PHP檔、frontend/assets/js 的101個JS檔與21個建置腳本，共26099行的引用及重複區塊候選；人工核對路由、組裝、動態入口、CLI與測試使用差異。不是逐行安全認證，也不能用字串引用宣稱已證明全部死碼。
+- 確認待精簡：舊Google即時簡介／補位預覽API鏈、TripEditorState拆頁前的方法／清單狀態及保存後多餘清單請求、無現行呼叫者且缺itineraryId的舊會員站點API封裝。說明寫入現行前端與後端分層指南；未刪程式或修改契約。
+- 主要Service／Repository／DTO／外部Adapter與共用ContentWriter有實際責任與使用者，未因介面單一實作或少量HTTP重複就判定多餘。全來源PHPStan／分層規則通過；本輪未修改應用，未重跑功能測試或畫面驗收。
+
 ## 2026-11-03 程式碼閱讀導覽
 
 - 依使用者要求新增 [程式碼導覽](modules/code-navigation.md)：以推薦行程儲存與會員行程編輯跟讀，列出各功能入口、前後端責任、共用能力與修改位置；README及全站導讀加入入口。
