@@ -26,6 +26,10 @@ TripEditorState只讀寫指定行程，不再保留總覽清單、頁碼、新�
 
 ## 先理解資料流
 
+行程內容頁的初始畫面是「載入行程中…」，並以 `aria-busy` 標示讀取。只有 API 確認 404 時才顯示「找不到這份行程」；連線或服務錯誤另外顯示「暫時無法載入行程」，保留返回總覽的連結。
+
+`pages/trip-detail.js` 在取得行程前後各重新讀取會員身分。重新取得焦點時若已換帳號，先清除原標題與私人站點再等待回應；讀取途中登出或換帳號，也不採用前一人的延遲回應。這與後端本人檢查互補，不改 API 或資料庫權限。`tests/trip-detail-loading.test.mjs` 以延遲成功、404、503、換會員與登出六種情境驗證。
+
 瀏覽器 planner → `itineraries-api.js` → API Controller → `MemberItineraries` Service → `ItineraryRepository` → MariaDB。Controller只處理HTTP及DTO；Service組織所有權、交易、版本與可用性；Repository只執行綁參數SQL。`Composition.php`建構子注入依賴。沿用[架構文件](../ARCHITECTURE.md)既有Service Layer／Repository／DTO慣例，沒有PHP HTML View或另一套會員身分系統。
 
 畫面有兩份狀態：`trip`為伺服器已保存版本，`draft`為目前輸入。改名稱、日期、站點時間、備註、上移／下移／移除只改草稿；按「儲存行程」才整份交易保存。景點詳情的加入入口導向planner待確認，選定行程後按「加入並儲存至此行程」。推薦路線GET只預覽，按套用並確認才替換名稱與站點，保留日期。
