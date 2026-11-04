@@ -91,7 +91,9 @@ def main(schema_vocabulary,keep_browser=False):
         o=call('POST','/api/v1/admin/offers',offer,201)['record'];created.append(('offers',o['id']))
         draft=call('POST','/api/v1/admin/news',{**news,'title':prefix+' 私人草稿','slug':prefix+'-index-draft','status':'draft'},201)['record'];created.append(('news',draft['id']))
         publish()
-        urls,xml=sitemap();base='http://localhost:8081'
+        # 正式網址可能由同一輪設定驗收先行寫入，預期網址依已儲存設定計算，不能寫死本機 origin。
+        configured_origin=call('GET','/api/v1/admin/settings/seo')['defaults']['canonicalOrigin']
+        urls,xml=sitemap();base=configured_origin or 'http://localhost:8081'
         for path,kind in [('/places/'+prefix+'-place.html','TouristAttraction'),('/films/'+prefix+'-film.html','Movie'),('/news/'+n['slug']+'.html','Article'),('/news/'+e['slug']+'.html','Event'),('/offers/'+o['slug']+'.html','Offer')]:
             check('published URL indexed '+path,base+path in urls);inspect(path,kind,base)
             check('lastmod actual source '+path,urls[base+path] is not None)
