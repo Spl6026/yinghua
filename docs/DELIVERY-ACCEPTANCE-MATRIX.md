@@ -1,6 +1,6 @@
 # 全站30項驗收矩陣
 
-最新逐列結果：[Excel完整功能核實（2026-11-02）](EXCEL-FUNCTIONAL-VERIFICATION-20261102.md)列出每列E／G／L原文、實際操作、案例ID、沿用基線與正式待驗；150個不同真API／DB案例，三項差異修正後無未關閉本機失敗。不能以本表舊「本輪」欄取代新報告。
+最新完成與驗證結果見[CHANGELOG](CHANGELOG.md)。[Excel完整功能核實（2026-11-02）](EXCEL-FUNCTIONAL-VERIFICATION-20261102.md)保留每列E／G／L原文及當時150個真API／DB案例；下表原「本輪」欄是階段十五首次採證，不取代新一輪執行結果。
 
 2026-11-02重驗：本表30列已依優先級補完整本機回歸與Browser，結果、修正及正式差項見[完整重驗](archive/P0-P1-P2-REVERIFICATION-20261102.md)；下方原「本輪」欄保留階段十五首次採證分工。
 
@@ -41,4 +41,4 @@
 | 功能規格 E33:L33（規則G33／驗收L33） | 爬蟲索引管理／P1 | website/robots.txt／sitemap.xml | [階段12](archive/PHASE-12-ACCEPTANCE.md) | sitemap本機整合 |
 | 功能規格 E34:L34（規則G34／驗收L34） | 無障礙／安全回應／P0 | website/所有頁面 | [階段8](archive/PHASE-8-ACCEPTANCE.md) | 全管理API匿名拒絕＋有效AA基線／增量UI |
 
-三十列皆已有對應實作；這不代表所有正式服務或所有場景本輪重新執行。依U-16放映僅比較日期／開始時間，結束時間延後；依U-14圖片內容檢查不冒稱病毒掃描；依U-15確認密碼必填且一致。U-23已授權並實作[摘要／介紹補位](modules/attraction-content-fallback.md)；Google只即時原文呈現，不落入網站自填欄位。
+三十列皆已有對應實作；正式服務與當輪驗證範圍分列於CHANGELOG。依U-16放映僅比較日期／開始時間，結束時間延後；依U-14圖片內容檢查不冒稱病毒掃描；依U-15確認密碼必填且一致。依U-24，後台確認Google候選後，摘要與介紹各自空白才帶入可用簡介，人工原值保留、Google沒有資料就留空；公開列表可摘錄網站自填介紹。舊即時Google簡介API已移除，見[摘要與匯入指南](modules/attraction-content-fallback.md)。

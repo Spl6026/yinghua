@@ -1,8 +1,9 @@
-"""可重現的交付檢查；不會重設 root 帳號，也不會還原主資料庫。
+"""可重現的交付檢查；固定套件不重設 root，也不還原主資料庫。
 
 inventory 只讀取資料。integration 使用事先明確準備、正在運行的 yinghua_test
 測試資料庫，遇到第一個失敗的測試組就停止，並保留紀錄檔。
 瀏覽器與外部服務的驗收不在這裡，需另外檢查。
+舊的 --full 套件仍包含測試 root 復原，必須額外明確允許才能執行。
 """
 import argparse
 import hashlib
@@ -67,7 +68,7 @@ def suites(dependency_path, vocabulary, browser=False, full=False):
         ('restore-settings', test('phase14_cleanup', '--settings-only')),
         # 以下需要一般設定已還原（policy-consent 會暫時改動條款版本）。
         ('policy-pages', test('policy_pages_integration')),
-        ('attractions', test('attractions_integration')),
+        ('attractions', test('attractions_integration', '--owned')),
         ('member-persistence', php_test('member_resources_persistence')),
         ('publication-alias-order', php_test('publication_alias_order')),
         ('publication-clock', php_test('public_content_clock')),
@@ -130,7 +131,12 @@ def main():
     parser.add_argument('--schema-vocabulary')
     parser.add_argument('--browser', action='store_true', help='另外執行瀏覽器冒煙測試')
     parser.add_argument('--full', action='store_true', help='另外執行完整回歸（所有其餘測試腳本，耗時較長）')
+    parser.add_argument('--allow-test-root-reset', action='store_true', help='明確允許 --full 舊套件重設 yinghua_test 的固定管理員密碼')
     options = parser.parse_args()
+    if options.full and not options.allow_test_root_reset:
+        parser.error('--full 包含會重設 yinghua_test 固定管理員密碼的舊套件；取得授權後才可搭配 --allow-test-root-reset。')
+    if options.allow_test_root_reset and (options.mode != 'integration' or not options.full):
+        parser.error('--allow-test-root-reset 只能搭配 integration --full。')
     # 每次使用新的目錄，避免把失敗的執行結果和之前通過的紀錄搞混。
     target = ROOT / 'artifacts/phase15' / (time.strftime('%Y%m%d-%H%M%S') + '-' + str(os.getpid()))
     target.mkdir(parents=True, exist_ok=False)

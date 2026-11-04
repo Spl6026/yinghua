@@ -78,11 +78,19 @@ def write(root, value, target=None, expect=200):
     return item,response[1]
 
 def main():
-    fixture(password,'root');fixture('DELETE FROM auth_rate_limits')
+    owned='--owned' in os.sys.argv
+    if owned:
+        owner=json.loads((ROOT/'artifacts/phase8-browser-fixture.json').read_text(encoding='utf8'))
+        assert not owner['cleaned'] and owner['prefix'].startswith('p8ui')
+        root_before=fixture('SELECT id,password_hash,status,version,permissions_version FROM admin_users WHERE is_root=1')
+    else:
+        fixture(password,'root');fixture('DELETE FROM auth_rate_limits')
     # 博物館與原型編號的檢查需要示範景點；匯入不覆寫既有資料，所以每次執行先確保存在，不依賴其他測試先跑過。
     cli('content:seed-demo')
     root=Client('admin');guest=Client()
-    check('root authenticates',root.login('admin')[0]==200)
+    check('owned administrator authenticates' if owned else 'root authenticates',
+          (root.login(owner['prefix'],owner['password']) if owned else root.login('admin'))[0]==200)
+    canonical_origin=root.call('GET','/api/v1/admin/settings/seo')[1]['defaults']['canonicalOrigin'] or ORIGIN
     check('anonymous admin list rejected',guest.call('GET','/api/v1/admin/attractions')[0]==401)
     check('public projection reads real content',guest.call('GET','/api/v1/attractions')[0]==200)
     check('published museum available',guest.call('GET','/api/v1/museum')[0]==200)
@@ -117,7 +125,7 @@ def main():
     code,html,_=raw(guest,'/places/'+prefix+'.html')
     html=html.decode()
     check('direct HTML includes escaped content',code==200 and '&lt;script&gt;alert(1)&lt;/script&gt;' in html and '<img src=x onerror=alert(1)>' not in html)
-    check('server HTML canonical and SEO',f'rel="canonical" href="{ORIGIN}/places/{prefix}.html"' in html and 'property="og:url"' in html)
+    check('server HTML canonical and SEO',f'rel="canonical" href="{canonical_origin}/places/{prefix}.html"' in html and 'property="og:url"' in html)
     check('published image anonymous',raw(guest,media['url'])[0]==200)
     check('old version rejected',root.call('PUT',path,update)[0]==409)
     check('public projection omits admin fields',all(key not in guest.call('GET','/api/v1/attractions/'+prefix)[1]['attraction'] for key in ['status','deletedAt','googlePlaceId']))
@@ -140,11 +148,14 @@ def main():
     check('viewer cannot write',viewer.call('PUT',path,dict(update,version=item['version']))[0]==403)
     check('viewer cannot upload',upload(viewer,png)[0]==403)
     check('viewer cannot resolve',viewer.call('POST','/api/v1/admin/places/resolve-map-url',{'mapUrl':'https://www.google.com/maps?q=test','action':'create'})[0]==403)
-    check('root enters read-only preview',root.call('POST',root.auth+'preview',{'adminId':viewer_id})[0]==200)
-    check('preview can read content',root.call('GET',path)[0]==200)
-    check('preview cannot update',root.call('PUT',path,dict(update,version=item['version']))[1].get('code')=='PREVIEW_READ_ONLY')
-    check('preview cannot upload',upload(root,png)[1].get('code')=='PREVIEW_READ_ONLY')
-    root.call('DELETE',root.auth+'preview',{})
+    if owned:
+        check('ordinary administrator cannot enter preview',root.call('POST',root.auth+'preview',{'adminId':viewer_id})[0]==403)
+    else:
+        check('root enters read-only preview',root.call('POST',root.auth+'preview',{'adminId':viewer_id})[0]==200)
+        check('preview can read content',root.call('GET',path)[0]==200)
+        check('preview cannot update',root.call('PUT',path,dict(update,version=item['version']))[1].get('code')=='PREVIEW_READ_ONLY')
+        check('preview cannot upload',upload(root,png)[1].get('code')=='PREVIEW_READ_ONLY')
+        root.call('DELETE',root.auth+'preview',{})
     for url in ['http://127.0.0.1/','https://google.com.attacker.test/maps','https://www.google.com@127.0.0.1/maps','https://www.google.com:8443/maps','file:///etc/passwd','https://127.0.0.1/maps','https://goo.gl/notmaps/123']:
         check('unsafe map URL rejected '+str(len(checks)),root.call('POST','/api/v1/admin/places/resolve-map-url',{'mapUrl':url,'action':'edit'})[0]==422)
     scheduled,_=write(root,body(media_id,slug=prefix+'-scheduled',status='published',publishAt='2099-01-01T00:00:00+08:00'),expect=201)
@@ -185,9 +196,14 @@ def main():
     if '--live-map' in os.sys.argv:
         code,result,_=root.call('POST','/api/v1/admin/places/resolve-map-url',{'mapUrl':'https://www.google.com/maps/search/?api=1&query='+urllib.parse.quote('新竹市影像博物館'),'action':'edit'})
         live={'status':'passed' if code==200 and result.get('candidates') else 'failed','httpStatus':code,'candidateCount':len(result.get('candidates',[])),'errorCode':result.get('code')}
-    report={'checks':len(checks),'passed':checks,'liveGooglePlaces':live}
+    if owned:
+        check('root credentials and permissions unchanged',fixture('SELECT id,password_hash,status,version,permissions_version FROM admin_users WHERE is_root=1')==root_before)
+        fixture("UPDATE sessions SET revoked_at=UTC_TIMESTAMP() WHERE admin_id='"+viewer_id+"'")
+        fixture("UPDATE admin_users SET status='disabled',deleted_at=UTC_TIMESTAMP() WHERE id='"+viewer_id+"'")
+    report={'checks':len(checks),'passed':checks,'liveGooglePlaces':live,'ownedFixture':owned,'rootPreviewVerified':not owned}
     (ROOT/'artifacts/phase3-attractions-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-    (ROOT/'artifacts/phase3-browser-credentials.json').write_text(json.dumps({'rootPassword':password,'base':BASE}),encoding='utf-8')
+    if not owned:
+        (ROOT/'artifacts/phase3-browser-credentials.json').write_text(json.dumps({'rootPassword':password,'base':BASE}),encoding='utf-8')
     print(json.dumps({'checks':len(checks),'liveGooglePlaces':live},ensure_ascii=False))
 
 if __name__=='__main__':

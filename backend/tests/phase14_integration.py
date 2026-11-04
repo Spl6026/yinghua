@@ -38,9 +38,12 @@ try:
     for i in range(23):
         identifier=str(uuid.uuid4());created.append(identifier)
         fixture('INSERT INTO members(id,email,display_name,password_hash) VALUES('+','.join(map(literal,[identifier,m['prefix']+'-directory-'+str(i)+'@example.test',m['prefix']+' 隱私會員 '+str(i),'not-a-real-hash']))+')')
-    first=call(admin,'GET','/api/v1/admin/members?'+urlencode({'q':m['prefix'],'page':1}));second=call(admin,'GET','/api/v1/admin/members?'+urlencode({'q':m['prefix'],'page':2}))
-    check('fixed page and total',len(first['items'])==20 and first['total']==25 and len(second['items'])==5)
+    # 同一輪驗收也會註冊其他會員，分頁案例只搜尋自己建立的目錄資料，不依賴共用前綴恰好只有兩位會員。
+    query=m['prefix']+'-directory-'
+    first=call(admin,'GET','/api/v1/admin/members?'+urlencode({'q':query,'page':1}));second=call(admin,'GET','/api/v1/admin/members?'+urlencode({'q':query,'page':2}))
+    check('fixed page and total',len(first['items'])==20 and first['total']==len(created) and len(second['items'])==len(created)-20)
     check('stable disjoint pages',not ({r['memberId'] for r in first['items']}&{r['memberId'] for r in second['items']}))
+    check('pages contain exactly owned directory records',{r['memberId'] for r in first['items']+second['items']}==set(created))
     check('no raw PII or credentials',all('＊＊＊' in r['displayName'] and '＊＊＊' in r['email'] and set(r)=={'memberId','displayName','email','status','joinedAt'} for r in first['items']))
     for q in ['%_',"' OR 1=1 --"]:check('literal search',call(admin,'GET','/api/v1/admin/members?'+urlencode({'q':q}))['total']==0)
     check('beyond last page',call(admin,'GET','/api/v1/admin/members?page=99999')['items']==[])
