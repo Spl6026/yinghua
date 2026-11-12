@@ -2,6 +2,12 @@
 [hidden] {
   display: none !important;
 }
+.stat-card small {
+  color: var(--muted);
+}
+.split-index span {
+  color: #ded2bd;
+}
 .field-error {
   display: block;
   color: #a44943;

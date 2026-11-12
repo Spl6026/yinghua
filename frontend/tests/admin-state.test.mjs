@@ -32,6 +32,10 @@ class DomNode {
     this.attrs[key] = value;
     if (key === 'value') this.value = value;
     if (key === 'type') this.type = value;
+    if (key === 'id') this.id = value;
+  }
+  getAttribute(key) {
+    return this.attrs[key] ?? null;
   }
   removeAttribute(key) {
     delete this.attrs[key];
@@ -68,6 +72,8 @@ class DomNode {
   querySelectorAll(selector) {
     if (selector === 'input,select')
       return this.descendants().filter(node => ['input', 'select'].includes(node.tag));
+    if (selector === '[aria-invalid],[aria-describedby]')
+      return this.descendants().filter(node => node.attrs['aria-invalid'] || node.attrs['aria-describedby']);
     if (selector === '[aria-invalid]') return this.descendants().filter(node => node.attrs['aria-invalid']);
     if (selector === '.field-error')
       return this.descendants().filter(node => node.className === 'field-error');
