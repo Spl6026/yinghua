@@ -48,6 +48,11 @@ export async function initializeTripEditor({ tripId, intent }) {
             : '找不到這份行程。';
     if (node.textContent !== text) node.textContent = text;
   }
+  function markEdited() {
+    state.dirty = true;
+    dirtyHint();
+    if (!state.stale && !state.uncertain) status(message, '有尚未儲存的修改，請儲存行程。');
+  }
   function controls() {
     const disabled = locked(),
       editable = !disabled && !!state.draft;
@@ -92,8 +97,7 @@ export async function initializeTripEditor({ tripId, intent }) {
           onEdit: (field, value) => {
             if (locked()) return;
             item[field] = value;
-            state.dirty = true;
-            dirtyHint();
+            markEdited();
           },
         })
       )
@@ -157,15 +161,13 @@ export async function initializeTripEditor({ tripId, intent }) {
   title.addEventListener('input', () => {
     if (state.draft) {
       state.draft.title = title.value;
-      state.dirty = true;
-      dirtyHint();
+      markEdited();
     }
   });
   date.addEventListener('input', () => {
     if (state.draft) {
       state.draft.tripDate = date.value;
-      state.dirty = true;
-      dirtyHint();
+      markEdited();
     }
   });
   form.addEventListener('submit', event => {
@@ -184,7 +186,7 @@ export async function initializeTripEditor({ tripId, intent }) {
     if (
       !(await confirmAction(
         '套用推薦行程',
-        `將「${suggestion.title}」套用到這份行程，取代現有名稱與站點${state.dirty ? '及未儲存修改' : ''}；旅行日期保留。`,
+        `將「${suggestion.title}」套用到這份行程，取代現有名稱、站點、時間與備註；保留並儲存畫面上的旅行日期${state.dirty ? '，其餘未儲存修改將被取代' : ''}。`,
         apply
       ))
     )

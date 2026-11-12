@@ -1,6 +1,6 @@
 # 完整會員行程閱讀指南
 
-更新：2026-10-31。階段十一；規劃及來源見[計畫](../archive/PHASE-11-PLAN.md)，實際測試見[驗收](../archive/PHASE-11-ACCEPTANCE.md)。原型 `website/planner.html` 保留；實作只放 `frontend/`、`backend/`。
+更新：2026-11-12。階段十一；規劃及來源見[計畫](../archive/PHASE-11-PLAN.md)，實際測試見[驗收](../archive/PHASE-11-ACCEPTANCE.md)。原型 `website/planner.html` 保留；實作只放 `frontend/`、`backend/`。
 
 ## 2026-11-03 畫面拆分（使用者指定，見 DESIGN-TRACEABILITY U-26）
 
@@ -32,7 +32,13 @@ TripEditorState只讀寫指定行程，不再保留總覽清單、頁碼、新�
 
 瀏覽器 planner → `itineraries-api.js` → API Controller → `MemberItineraries` Service → `ItineraryRepository` → MariaDB。Controller只處理HTTP及DTO；Service組織所有權、交易、版本與可用性；Repository只執行綁參數SQL。`Composition.php`建構子注入依賴。沿用[架構文件](../ARCHITECTURE.md)既有Service Layer／Repository／DTO慣例，沒有PHP HTML View或另一套會員身分系統。
 
-畫面有兩份狀態：`trip`為伺服器已保存版本，`draft`為目前輸入。改名稱、日期、站點時間、備註、上移／下移／移除只改草稿；按「儲存行程」才整份交易保存。景點詳情的加入入口導向planner待確認，選定行程後按「加入並儲存至此行程」。推薦路線GET只預覽，按套用並確認才替換名稱與站點，保留日期。
+畫面有兩份狀態：`trip`為伺服器已保存版本，`draft`為目前輸入。改名稱、日期、站點時間、備註、上移／下移／移除只改草稿；按「儲存行程」才整份交易保存。景點詳情的加入入口導向planner待確認，選定行程後按「加入並儲存至此行程」。推薦路線GET只預覽，按套用並確認才替換名稱與站點、時間及備註，同一交易保存畫面上的日期。
+
+## 套用路線與日期保存
+
+`TripRouteApplyInput` 驗證 routeId、version 及選填 tripDate。新前端送出畫面日期，後端在同一交易檢查本人、版本、路線與站點可用性，再保存路線內容與日期。明確傳 null 會清除日期，舊呼叫省略 tripDate 則保留資料庫中的日期。驗證、越權或版本衝突失敗時整份保持原狀，前端保留草稿供使用者處理。
+
+`pages/trip-editor.js` 在再次修改名稱、日期、時間或備註時更新未保存訊息，取代上一輪成功提示；已有版本衝突或結果未知警告時保留該警告。API 契約見 OpenAPI 的 TripRouteApply，回歸見 TripInputTest、phase11_integration.py 與 trip-editor-state／trip-editor-status 測試。
 
 ## 檔案用途
 
@@ -41,10 +47,10 @@ TripEditorState只讀寫指定行程，不再保留總覽清單、頁碼、新�
 | backend/config/routes.php | 七個新會員操作；在路由表中排在P0靜態current之後，避免泛用id攔走current。 |
 | backend/src/Controllers/MemberItineraryController.php | 集合、單筆、新增、全量更新、刪除、切換、套用的HTTP入口。 |
 | backend/src/Services/MemberItineraries.php | 重查本人、鎖會員及行程、版本比較、去重建立、全量保存、套用公開路線。 |
-| backend/src/DTO/TripInput.php、TripStopInput.php | 輸入白名單、UUID／日期／時間／長度、重複景點。順序依items陣列位置。 |
+| backend/src/DTO/TripInput.php、TripStopInput.php、TripRouteApplyInput.php | 輸入白名單、UUID／日期／時間／長度、重複景點。順序依items陣列位置。 |
 | backend/src/DTO/TripView.php、TripCreated.php | 安全輸出整份行程；建立結果區分新建201與同ID重試200。 |
 | backend/src/DTO/Input.php | 共用objects增加可傳容量上限；其他呼叫仍用原100。 |
-| backend/src/Repositories/ItineraryRepository.php | 本人集合及站點、建立／保存／切換／刪除；同會員單調版本。 |
+| backend/src/Repositories/ItineraryRepository.php | 本人集合及站點、建立／保存／切換／刪除；每份行程各自遞增版本。 |
 | backend/src/Services/MemberAttractions.php | 成功公開投影及即時景點驗證；批次固定ID次序鎖定，避免每站重讀投影。 |
 | backend/src/Services/PublicRecommendedRoutes.php、Controllers/RecommendedRouteController.php、config/routes.php | 公開路線單筆預覽；既有列表不變。 |
 | backend/src/Composition.php、backend/phpstan.neon | 組裝與路由品質分析範圍。 |

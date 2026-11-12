@@ -6,6 +6,7 @@ namespace Yinghua\Services;
 
 use Yinghua\Contracts\Transactions;
 use Yinghua\DTO\{ContentFields, ItineraryStop, MemberAttractionSnapshot, MemberItinerary, TripCreated, TripInput, TripView, PublicCollection};
+use Yinghua\DTO\TripRouteApplyInput;
 use Yinghua\Exceptions\{ApplicationError, ContentConflict};
 use Yinghua\Models\Account;
 use Yinghua\Policies\RecommendedRouteSelection;
@@ -107,13 +108,13 @@ class MemberItineraries
     }
 
     /** 把推薦路線套用到行程，取代原本的名稱與站點；只有路線快照與目前資料一致時才整份寫入。 */
-    public function apply(Account $actor, string $id, string $routeId, int $version): TripView
+    public function apply(Account $actor, string $id, TripRouteApplyInput $input): TripView
     {
-        ContentFields::uuid($routeId, 'routeId');
-        return $this->transactions->run(function () use ($actor, $id, $routeId, $version): TripView {
+        return $this->transactions->run(function () use ($actor, $id, $input): TripView {
+            $routeId = $input->routeId;
             $member = $this->access->require($actor, true);
             $before = $this->target($member->id, $id, true);
-            $this->version($before, $version);
+            $this->version($before, $input->version);
             $snapshot = $this->publication->read();
             $published = null;
             foreach (PublicCollection::items($snapshot, 'recommendedRoutes') as $route) {
@@ -153,7 +154,9 @@ class MemberItineraries
             if ($items === []) {
                 throw new ApplicationError(ErrorCode::NotFound, '此路線沒有可用站點。');
             }
-            return $this->view($member->id, $this->records->saveOwned($member->id, $id, $route->title, $before->tripDate, $items));
+            // 路線與畫面日期一起保存，避免分兩次寫入時留下只有日期成功的半成品。
+            $date = $input->hasTripDate ? $input->tripDate : $before->tripDate;
+            return $this->view($member->id, $this->records->saveOwned($member->id, $id, $route->title, $date, $items));
         });
     }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yinghua\Controllers;
 
-use Yinghua\DTO\{Input, TripInput};
+use Yinghua\DTO\{TripInput, TripRouteApplyInput};
 use Yinghua\Http\{ApiContext, Response};
 use Yinghua\Services\MemberItineraries;
 
@@ -63,16 +63,12 @@ class MemberItineraryController
 
     public function apply(ApiContext $context): Response
     {
-        $values = $context->request->json();
-        $input = new Input($values);
-        $input->only(['version','routeId']);
         return new Response(
             200,
             ['itinerary' => $this->service->apply(
                 $context->actor(),
                 $context->id(),
-                $input->text('routeId', 36, 36),
-                $input->positiveInt('version'),
+                TripRouteApplyInput::from($context->request->json()),
             )->toArray()],
         );
     }

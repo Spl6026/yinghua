@@ -88,8 +88,13 @@ export class TripEditorState {
     this.adopt(result.itinerary);
   }
   async apply(routeId) {
-    if (!this.trip) throw new Error('請先新增或開啟行程。');
-    const result = await this.perform(() => this.api.apply(this.trip.id, routeId, this.trip.version), true);
+    if (!this.trip || !this.draft || this.stale || this.uncertain)
+      throw new Error('請先重新載入行程，再確認修改。');
+    const tripDate = this.draft.tripDate || null;
+    const result = await this.perform(
+      () => this.api.apply(this.trip.id, routeId, this.trip.version, tripDate),
+      true
+    );
     this.adopt(result.itinerary);
   }
   add(place) {

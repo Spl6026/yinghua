@@ -26096,6 +26096,11 @@
       "TripRouteApply": {
         "type": "object",
         "properties": {
+          "tripDate": {
+            "type": ["string", "null"],
+            "pattern": "^(?:(?:[1-9][0-9]{3})-[0-9]{2}-[0-9]{2})?$",
+            "description": "提供時與路線一起保存；null清除日期，未提供則保留原已保存日期。"
+          },
           "version": {
             "type": "integer",
             "minimum": 1,
