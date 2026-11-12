@@ -4,6 +4,12 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-12 無障礙補驗的文字對比修正
+
+以最新main的b6fd568為起點，在codex/accessibility-acceptance-20261112補做驗收計畫C。儀表板「未刪除資料總數」原對比3.37，首頁「/ 07」原對比4.05，均為一般小字。states.css覆寫前者為現有muted、後者為#ded2bd，保留尺寸與版型。Browser複測儀表板58個純色文字樣本無失敗、最低5.1，首頁分段新色確認載入，純色探針無失敗。
+
+前端建置後在主站及隔離站執行內容發布，公開HTML的資產版本為ec6022115784。第一次複測仍引用舊靜態資產，補做發布後重新確認新色。純色探針排除照片、漸層及透明度情況，不將排除項計為通過。證據在忽略的artifacts/accessibility-20261112，含dashboard-contrast-after.json及home-contrast-final.json／png。
+
 ## 2026-11-12 修正使用者任務驗收問題
 
 本輪完成前次列出的三項重要交互缺陷與四項一般介面問題，修改位於 frontend／backend，原始website及Excel保留。依功能分別提交行程日期、後台載入、發布提示與公開導覽。
