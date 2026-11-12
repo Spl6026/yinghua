@@ -76,5 +76,21 @@ export function filmDetail(film) {
     })
     .join('');
   // 沿用原型的公告段落與類型／場次資訊列；多個場次逐列呈現實際資料。
-  return `<section class="section-pad detail-page">${cover(film, 'detail-cover')}<div class="detail-body"><p class="eyebrow">IMAGE MUSEUM / SCREENING</p><h1>${escapeHtml(film.title)}</h1><p class="detail-lead">${escapeHtml(film.synopsis).replaceAll('\n', '<br>')}</p><p>實際片單、票價與放映時間請以新竹市影像博物館公告為準。</p><div class="detail-meta film-screenings" role="group" aria-label="放映場次">${screenings || `<div>${escapeHtml(film.genre || '城市放映')}・目前尚未安排場次。</div>`}</div>${film.ticketUrl && !screenings ? `<p><a class="text-link" href="${escapeHtml(film.ticketUrl)}" target="_blank" rel="noopener noreferrer">前往售票 ↗</a></p>` : ''}<div class="detail-actions"><a class="button button-dark" href="/cinema.html">回到本週映演 ↗</a><a class="text-link" href="/planner.html">安排進旅行 <span>→</span></a></div></div></section>`;
+  return `<section class="section-pad detail-page">
+    ${cover(film, 'detail-cover')}
+    <div class="detail-body">
+      <p class="eyebrow">IMAGE MUSEUM / SCREENING</p>
+      <h1>${escapeHtml(film.title)}</h1>
+      <p class="detail-lead">${escapeHtml(film.synopsis).replaceAll('\n', '<br>')}</p>
+      <p>實際片單、票價與放映時間請以新竹市影像博物館公告為準。</p>
+      <div class="detail-meta film-screenings" role="group" aria-label="放映場次">
+        ${screenings || `<div>${escapeHtml(film.genre || '城市放映')}・目前尚未安排場次。</div>`}
+      </div>
+      ${film.ticketUrl && !screenings ? `<p><a class="text-link" href="${escapeHtml(film.ticketUrl)}" target="_blank" rel="noopener noreferrer">前往售票 ↗</a></p>` : ''}
+      <div class="detail-actions">
+        <a class="button button-dark" href="/cinema.html">回到本週映演 ↗</a>
+        <a class="text-link" href="/planner.html">前往旅行計畫 <span>→</span></a>
+      </div>
+    </div>
+  </section>`;
 }
