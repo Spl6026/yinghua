@@ -8,7 +8,7 @@ PHP 8.5相容版本與PDO MySQL、mbstring、gd；套件版本以backend/compose
 
 資料庫、媒體、publication與固定frontend輸出分開；PHP使用者需寫media與publication，不能讓公開靜態root曝露backend、.env、vendor、SQL、tests或備份。frontend/scripts、共用字型head helper及assets/js/font-boot.js要同版完整部署。環境變數依`.env.example`及`compose.production.yaml`逐一對照；秘密由server保護設定供應，APP_KEY在既有庫升級不得重設。
 
-2026-11-02補充（S功能規格G5／E-42）：build另輸出`home-unavailable.response`作內部首頁503回應，必須隨同版frontend部署。既有server將`/`／`/index.html`的發布gate不可用映射到此回應，維持503與noindex；四個內容區塊各有錯誤提示／重試，不供應舊快照。參考`docker/nginx/default.conf`的精確首頁及internal location，禁止直接公開該回應檔；JSON API仍維持原有JSON錯誤，不轉成HTML。本機兩站已套用／驗證，正式server需核對等價路由，不要求使用Docker。
+2026-11-02補充（S功能規格G5／E-42）：build另輸出`home-unavailable.response`作內部首頁503回應，必須隨同版frontend部署。既有server將`/`／`/index.html`的發布gate不可用映射到此回應，維持503與noindex；四個內容區塊各有錯誤提示／重試。依U-27，已有成功發布版本時繼續提供該版本，重新發布失敗仍保留上一版；沒有可用成功版本時才使用此503回應。參考`docker/nginx/default.conf`的精確首頁及internal location，禁止直接公開該回應檔；JSON API仍維持原有JSON錯誤，不轉成HTML。本機兩站已套用／驗證，正式server需核對等價路由，不要求使用Docker。
 
 ## 首次部署順序
 
@@ -24,7 +24,7 @@ Docker對應完整命令見[P0維運手冊](P0-OPERATIONS.md)，既有server須�
 | --- | --- | --- |
 | 正式HTTPS／Cookie | 主機管理者；origin與憑證 | 信任鏈、HTTPS轉向、Secure／HttpOnly／SameSite、代理入口限制 |
 | SMTP | 郵件管理者；寄件驗證及配額 | 外部收件成功、垃圾信檢查、重設信連結與失敗回應；Mailpit不能代替 |
-| Google Maps | API專案管理者；正式key及限制 | Places新版啟用、計費配額、server來源限制及真網址解析；空介紹即時備援亦消耗配額，應用100次／日不是帳務保證；補齊Google條款／隱私說明，不公開金鑰 |
+| Google Maps | API專案管理者；正式key及限制 | Places新版啟用、計費配額、server來源限制及真網址解析；後台解析／匯入會消耗配額，確認匯入時以Google簡介補齊空白摘要／介紹，已有文字保留；公開頁不即時請求Google，應用配額不是帳務保證；補齊Google條款／隱私說明，不公開金鑰 |
 | 搜尋／分享平台 | 業主；正式網域及平台權限 | Search Console／Bing可抓sitemap，正式分享預覽與canonical正確 |
 | 業主內容 | 業主 | 正式條款、政策版本、聯絡方式、影像與圖片授權 |
 | 維運 | 主機管理者 | 異地加密備份、保留期、還原演練、日誌／health監控與通知；實測RPO/RTO |
