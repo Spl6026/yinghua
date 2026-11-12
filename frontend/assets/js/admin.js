@@ -132,7 +132,14 @@ try {
         element('h1', {}, '無法存取'),
         element('p', {}, '你尚未取得此功能的權限，請聯絡管理員。')
       );
-    } else if (currentPage) await currentPage.run(await pageModule, identity, module, page);
+    } else if (currentPage) {
+      await currentPage.run(await pageModule, identity, module, page);
+      // 各頁已完成載入並設定自己的唯讀狀態，才移除最外層的初始鎖定。
+      for (const gate of main.querySelectorAll('[data-admin-form-loading]')) {
+        gate.querySelector('[data-admin-loading-status]').remove();
+        gate.replaceWith(...gate.childNodes);
+      }
+    }
     const saved = consumeFlash();
     if (saved) {
       status(message, saved);
@@ -140,6 +147,9 @@ try {
     }
   }
 } catch (error) {
+  for (const loading of main.querySelectorAll('[data-admin-loading-status]')) {
+    loading.textContent = '表單尚未載入，請重新整理頁面後再試。';
+  }
   status(message, error.message, true);
   message.focus();
 } finally {

@@ -9,8 +9,11 @@ export const itinerariesApi = {
   select: (id, version) =>
     api(base + '/' + encodeURIComponent(id) + '/current', { method: 'PUT', body: { version } }),
   delete: (id, version) => api(base + '/' + encodeURIComponent(id), { method: 'DELETE', body: { version } }),
-  apply: (id, routeId, version) =>
-    api(base + '/' + encodeURIComponent(id) + '/routes', { method: 'POST', body: { routeId, version } }),
+  apply: (id, routeId, version, tripDate) =>
+    api(base + '/' + encodeURIComponent(id) + '/routes', {
+      method: 'POST',
+      body: { routeId, version, ...(tripDate === undefined ? {} : { tripDate }) },
+    }),
   route: id => api('/api/v1/routes/' + encodeURIComponent(id)),
   routes: () => api('/api/v1/routes?pageSize=1'),
 };

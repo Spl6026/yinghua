@@ -147,3 +147,22 @@
     font-size: 18px;
   }
 }
+[data-admin-form-loading] {
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+[data-admin-form-loading] > :not([data-admin-loading-status]) {
+  visibility: hidden;
+}
+
+[data-admin-loading-status] {
+  padding: 0;
+}
+
+.detail-body h1 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}

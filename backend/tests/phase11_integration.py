@@ -78,6 +78,17 @@ def main():
         pub=call('GET','/api/v1/routes/'+route_id,client=guest)['route'];check('direct public route ordered',[s['attractionId'] for s in pub['stops']]==[m['placeId'],extra])
         t=call('POST',base+'/'+t['id']+'/routes',{'version':t['version'],'routeId':route_id})['itinerary']
         check('route replaces name and stations keeps date',t['title']==route['title'] and t['tripDate']=='2026-11-05' and len(t['items'])==2 and t['items'][0]['startTime']=='10:30' and t['items'][0]['note']=='路線備註')
+        saved=t
+        for date in ['2026-02-30', 123]:
+            call('POST',base+'/'+t['id']+'/routes',{'version':t['version'],'routeId':route_id,'tripDate':date},expected=422)
+            check('invalid route date leaves trip unchanged',call('GET',base+'/'+t['id'])['itinerary']==saved)
+        t=call('POST',base+'/'+t['id']+'/routes',{'version':t['version'],'routeId':route_id,'tripDate':'2026-11-16'})['itinerary']
+        check('route saves displayed unsaved date atomically',t['tripDate']=='2026-11-16')
+        call('POST',base+'/'+t['id']+'/routes',{'version':saved['version'],'routeId':route_id,'tripDate':'2026-11-17'},expected=409)
+        call('POST',base+'/'+foreign['id']+'/routes',{'version':foreign['version'],'routeId':route_id,'tripDate':'2026-11-17'},expected=404)
+        check('failed route application cannot change date',call('GET',base+'/'+t['id'])['itinerary']==t)
+        t=call('POST',base+'/'+t['id']+'/routes',{'version':t['version'],'routeId':route_id,'tripDate':None})['itinerary']
+        check('route explicitly clears displayed date',t['tripDate'] is None)
         call('POST',base+'/'+foreign['id']+'/routes',{'version':foreign['version'],'routeId':route_id},expected=404)
         route={**route,'title':m['prefix']+'更新後路線','stops':[{'attractionId':extra,'suggestedTime':'08:15','note':'更新備註'},route['stops'][0]]}
         r=call('PUT','/api/v1/admin/routes/'+route_id,{**route,'version':r['version']},client=admin)['record']

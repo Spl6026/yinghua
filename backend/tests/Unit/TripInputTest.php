@@ -6,11 +6,34 @@ namespace Yinghua\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Yinghua\DTO\TripInput;
+use Yinghua\DTO\TripRouteApplyInput;
 use Yinghua\Exceptions\ApplicationError;
 
 final class TripInputTest extends TestCase
 {
     private const string PLACE = '11111111-1111-4111-8111-111111111111';
+
+    public function testRouteDateDistinguishesOmittedAndExplicitlyCleared(): void
+    {
+        $body = ['routeId' => self::PLACE, 'version' => 1];
+        self::assertFalse(TripRouteApplyInput::from($body)->hasTripDate);
+        $cleared = TripRouteApplyInput::from([...$body, 'tripDate' => null]);
+        self::assertTrue($cleared->hasTripDate);
+        self::assertNull($cleared->tripDate);
+        self::assertSame('2026-11-16', TripRouteApplyInput::from([...$body, 'tripDate' => '2026-11-16'])->tripDate);
+    }
+
+    public function testRouteDateRejectsInvalidCalendarDate(): void
+    {
+        $this->expectException(ApplicationError::class);
+        TripRouteApplyInput::from(['routeId' => self::PLACE, 'version' => 1, 'tripDate' => '2026-02-30']);
+    }
+
+    public function testRouteApplicationRejectsSuppliedOwner(): void
+    {
+        $this->expectException(ApplicationError::class);
+        TripRouteApplyInput::from(['routeId' => self::PLACE, 'version' => 1, 'memberId' => self::PLACE]);
+    }
 
     public function testEmptyOptionalFieldsAndEmptyTrip(): void
     {

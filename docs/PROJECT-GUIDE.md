@@ -2,7 +2,7 @@
 
 這份文件只描述**目前**的架構與用法，改了架構或操作方式時直接改寫對應段落，不追加流水帳。每一輪做了什麼寫在 [變更紀錄](CHANGELOG.md)；決定的來源（Excel 儲存格、使用者指示、工程補充）寫在 [設計追溯](DESIGN-TRACEABILITY.md)。
 
-更新：2026-11-03。
+更新：2026-11-12。
 
 **第一次讀程式碼**：從 [程式碼導覽](modules/code-navigation.md) 開始，按推薦行程／會員行程的實際操作追到 API、Service 與 SQL；本頁保留全站架構和環境總表。
 
@@ -13,6 +13,8 @@
 - 技術：PHP 8.5（只提供 JSON API）＋MariaDB 12.3＋原生 JavaScript，Docker 開發。
 - 規格基準是原始 `映畫竹塹_後台工程串接功能規格.xlsx`；`website/` 是客戶交付的原型，保留原狀不修改。
 - 15 個階段的本機範圍都已完成。正式網域、外部寄信、搜尋引擎與分享平台、正式伺服器的安全修補，依 [正式交接](PRODUCTION-HANDOFF.md) 在正式環境確認。
+
+後台靜態表單由 frontend/scripts/page-pipeline.mjs 預先鎖定，待 admin.js 完成身分與資料初始化後才開放編輯。會員套用推薦路線由 TripRouteApplyInput 接收畫面日期，與路線一起交易保存，操作說明見 [會員行程指南](modules/member-itineraries.md)。
 
 ## 二、資料夾
 

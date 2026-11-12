@@ -134,3 +134,38 @@ test('讀取行程不會自動套用推薦或寫入', async () => {
   assert.equal(f.data.writes.length, 0);
   assert.equal(f.state.draft.items.length, 2);
 });
+
+for (const date of ['2026-11-16', '']) {
+  test('套用推薦路線一併保存畫面日期 ' + (date || '清空'), async () => {
+    const f = fixture();
+    await f.state.edit('t');
+    f.state.draft.tripDate = date;
+    f.state.dirty = true;
+    f.api.apply = async (id, routeId, version, tripDate) => {
+      assert.equal(id, 't');
+      assert.equal(routeId, 'route');
+      assert.equal(version, 3);
+      assert.equal(tripDate, date || null);
+      return { itinerary: { ...f.data.trip, title: '推薦名稱', tripDate, version: 4 } };
+    };
+    await f.state.apply('route');
+    assert.equal(f.state.trip.tripDate, date || null);
+    assert.equal(f.state.draft.tripDate, date);
+    assert.equal(f.state.dirty, false);
+    assert.equal(f.data.writes.length, 0);
+  });
+}
+
+test('套用失敗保留畫面日期與未儲存修改', async () => {
+  const f = fixture();
+  await f.state.edit('t');
+  f.state.draft.tripDate = '2026-11-16';
+  f.state.dirty = true;
+  f.api.apply = async () => {
+    throw Object.assign(new Error('版本衝突'), { status: 409 });
+  };
+  await assert.rejects(f.state.apply('route'));
+  assert.equal(f.state.draft.tripDate, '2026-11-16');
+  assert.equal(f.state.dirty, true);
+  assert.equal(f.state.stale, true);
+});

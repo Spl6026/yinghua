@@ -6,7 +6,7 @@
 
 使用者指定 PHP 對網站只提供 API，前端使用原生 JavaScript／jQuery。採 MVC 的責任分工，另外拆出 Service 與 Repository，使業務流程和 SQL 能重用。這是本專案的工程選擇，Excel 並未指定 MVC、框架或 design pattern。
 
-2026-10-23 階段六實作補充（E-27）：`config/member-routes.php` 由 Composition 註冊七個會員資源 API，沿用 Kernel 的會員 session／CSRF。FavoriteController／CurrentItineraryController → MemberFavorites／CurrentItinerary → 本人 Repository；MemberAccess 共用有效身分重查，MemberAttractions 共用成功公開投影。每次修改的交易由 Service 組織，不使用公開發布鎖或重新發布會員資料。私人 HTML 只有頁面殼，登入後向 no-store API 取資料，不把收藏或行程寫入公開 generation。完整檔案及資料流見 [會員指南](modules/member-resources.md)；整階段驗收進行中。
+會員資源由 `config/routes.php` 註冊，沿用 Kernel 的會員 session／CSRF。FavoriteController／CurrentItineraryController → MemberFavorites／CurrentItinerary → 本人 Repository；MemberAccess 共用有效身分重查，MemberAttractions 共用成功公開投影。交易由 Service 組織。私人 HTML 提供頁面殼，登入後向 no-store API 取資料。完整資料流見 [會員指南](modules/member-resources.md)。
 
 階段二已依以下分工從零建立 PHP API 與前端，不存在後端遷移。原始 website/ 始終保留。網站互動使用原生 JavaScript；jQuery 仍是可選工具，本階段沒有需要而未引入。
 
@@ -39,9 +39,9 @@ flowchart LR
     C -->|JSON| V
 ```
 
-## 2. 預計目錄
+## 2. 目前目錄
 
-以下是目標目錄，不代表檔案已存在。規劃使用 Yinghua 命名空間與清楚分層，功能多時在每層按 Auth、Admins、Members、Attractions 分子目錄。
+PHP 使用 Yinghua 命名空間，以下列出目前的主要目錄。逐檔用途見各模組閱讀指南。
 
 ```text
 project/
@@ -56,7 +56,7 @@ project/
 │  │     ├─ api/                    auth-api、admin-api 等端點封裝
 │  │     ├─ components/             共用導覽、分頁、管理員表單
 │  │     └─ pages/                  各頁的互動入口
-│  ├─ scripts/                     共用版型建置；後續公開內容預先產生
+│  ├─ scripts/                     共用版型建置與公開內容預先產生
 │  └─ dist/                        產生的 HTML／資產，由 Nginx 提供
 ├─ backend/
 │  ├─ public/index.php             唯一 HTTP PHP 入口，只處理 API
@@ -167,7 +167,7 @@ Nginx 提供前端 HTML／CSS／JS／公開圖片，只有 /api/v1/* 轉給 PHP 
 
 公開內容發布／下架、排程與 SEO 設定變更都觸發受影響頁面與列表更新；P1 加入 sitemap 後，同一流程也必須同步 sitemap。產生使用一致的內容版本，輸出先寫暫存再原子切換；流程要有可觀察的完成／失敗狀態與重試。前端只有在發布版本可讀時才顯示發布完成，不把 API 寫入成功等同 HTML 已同步。
 
-下架須使公開 API 和靜態頁都停止提供該內容，且驗收失敗／重試／並行發布／容器重啟情境。階段三已採 content_publications、不可變 generation 目錄、current symlink 原子切換、全域發布鎖與 publisher 每 10 秒檢查排程。失敗保存回 202，API／HTML 版本不一致回 503，授權者可重試；必要資料是新 migration，不改階段二成果。詳見 modules/attractions.md。
+內容以 content_publications、不可變 generation、current symlink 原子切換及全域發布鎖同步 API 與 HTML。依 U-27 提供最近一次成功發布版本；後台保存立即發布，publisher 每 10 秒檢查排程與資料變動。保存成功而發布失敗回 202，公開端保留上一成功版本，授權者可重試。下架於成功發布後自公開版本移除；沒有可用版本時回 503。詳見 modules/attractions.md。
 
 只產生公開可索引的內容；後台、重設 token、個人行程不進靜態資料。真實新增內容自動產生 /places/{slug}.html 等網址；原型陣列索引不能直接當新 ID。分享預覽讀同一份 HTML，不依 User-Agent 回傳不同內容。
 
@@ -200,4 +200,4 @@ Nginx 提供前端 HTML／CSS／JS／公開圖片，只有 /api/v1/* 轉給 PHP 
 
 ## 全站搜尋：同版公開讀模型
 
-SearchController → SearchQuery → PublicSearch → SearchRepository，PHP提供JSON。SearchDocument將已發布四主題快照轉成白名單；SQL投影交易完成後才啟用HTML，成功後清舊版。搜尋與發布共鎖，讀取只查同generation，保留既有失敗503政策。前端search.js共用api-client／session／UI，search-state管URL與競爭，search-card為不載入prototype的純元件。這是現有Service／Repository／DTO與可重建公開投影的延伸，不新增框架或第二套編輯來源；詳見[逐檔指南](modules/site-search.md)。
+SearchController → SearchQuery → PublicSearch → SearchRepository，PHP提供JSON。SearchDocument將已發布四主題快照轉成白名單；SQL投影交易完成後才啟用HTML，成功後清舊版。搜尋與發布共鎖，讀取同一成功generation；重新發布失敗保留上一成功版本，沒有可用版本時回503。前端search.js共用api-client／session／UI，search-state管URL與競爭，search-card為不載入prototype的純元件。這是現有Service／Repository／DTO與可重建公開投影的延伸，不新增框架或第二套編輯來源；詳見[逐檔指南](modules/site-search.md)。
