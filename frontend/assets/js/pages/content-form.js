@@ -3,6 +3,7 @@ import { fromTaipeiInput, toTaipeiInput } from '../core/taipei-time.js';
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { status, formErrors, submitForm, flash } from '../core/ui.js';
 import { initializeContentBodyEditor } from '../components/content-body-editor.js';
+import { publicationLabel } from '../core/admin-table.js';
 import {
   adminFormErrors,
   confirmDiscard,
@@ -157,11 +158,22 @@ export async function initializeContentForm(identity, module, page) {
           id = result.record.id;
           version = result.record.version;
           state.complete();
+          let notice = result.publication.message;
+          if (result.publication.status === 'succeeded') {
+            const label = module === 'offers' ? '優惠' : '消息';
+            const publication = {
+              草稿: '草稿已儲存，尚未公開。',
+              已下架: '已下架。',
+              排程發布: '已排程，將於設定時間發布。',
+              已發布: '已發布，公開頁面已同步。',
+            }[publicationLabel(result.record)];
+            notice = label + publication;
+          }
           if (result.publication.status === 'succeeded' && hasPermission(identity, module, 'view')) {
-            flash((module === 'offers' ? '優惠' : '消息') + '已儲存，公開頁面已同步。');
+            flash(notice);
             location.assign('/admin/' + module + '.html');
           } else {
-            status(message, result.publication.message, result.publication.status !== 'succeeded');
+            status(message, notice, result.publication.status !== 'succeeded');
             document.querySelector('#content-another').hidden = !hasPermission(identity, module, 'create');
             message.focus();
           }

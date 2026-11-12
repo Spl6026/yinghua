@@ -123,7 +123,7 @@ async function fixture({
     version: 1,
     merchantId: 'm',
   };
-  const state = { saves: [], gets: 0, assignments: [], confirm: true };
+  const state = { saves: [], gets: 0, assignments: [], flashes: [], confirm: true };
   const api = {
     get: async () => {
       state.gets++;
@@ -148,6 +148,7 @@ async function fixture({
     location: { search: '?id=a', protocol: 'http:', assign: url => state.assignments.push(url) },
     window: { addEventListener() {}, setTimeout() {} },
     confirmAction: async () => state.confirm,
+    flash: text => state.flashes.push(text),
     contentAdminApi: () => api,
     initializeContentBodyEditor: () => ({ render() {} }),
     offerMerchants: () => ({ load: async () => {}, select: async () => {}, refresh() {} }),
@@ -176,6 +177,40 @@ async function fixture({
   };
 }
 for (const module of ['news', 'offers']) {
+  for (const [status, publishAt, expected] of [
+    ['draft', null, '草稿已儲存，尚未公開'],
+    ['archived', null, '已下架'],
+    ['published', '2099-01-01T00:00:00Z', '已排程'],
+    ['published', '2020-01-01T00:00:00Z', '已發布'],
+  ]) {
+    test(module + '：儲存回饋說明實際發布狀態 ' + expected, async () => {
+      const f = await fixture({ module });
+      await f.initialize();
+      f.state.write = async () => ({
+        record: { id: 'a', version: 2, status, publishAt },
+        publication: { status: 'succeeded' },
+      });
+      f.form.emit('submit');
+      await settle();
+      assert.equal(f.state.flashes.length, 1);
+      assert.ok(f.state.flashes[0].includes(expected));
+      assert.equal(f.state.assignments.length, 1);
+    });
+  }
+  test(module + '：僅新增權限留頁時也說明草稿尚未公開', async () => {
+    const f = await fixture({ module, creating: true, view: false, edit: false });
+    await f.initialize();
+    f.state.write = async () => ({
+      record: { id: 'new', version: 1, status: 'draft', publishAt: null },
+      publication: { status: 'succeeded', message: '公開頁面已同步' },
+    });
+    f.form.emit('submit');
+    await settle();
+    assert.ok(f.message.textContent.includes('草稿已儲存，尚未公開'));
+    assert.equal(f.state.flashes.length, 0);
+    assert.equal(f.state.assignments.length, 0);
+    assert.equal(f.save.disabled, true);
+  });
   test(module + '：202已保存禁止重複新增，只具新增權限不返回自己', async () => {
     const f = await fixture({ module, creating: true, view: false, edit: false });
     await f.initialize();
