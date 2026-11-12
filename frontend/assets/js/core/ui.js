@@ -47,10 +47,17 @@ export function onPageReturn(callback) {
 
 /** 移除表單上一輪的欄位錯誤提示與無效標記。 */
 export function clearFieldErrors(form) {
-  form.querySelectorAll('.field-error').forEach(node => node.remove());
-  form.querySelectorAll('[aria-invalid]').forEach(node => {
+  const hints = [...form.querySelectorAll('.field-error')];
+  const errorIds = new Set(hints.map(node => node.id));
+  hints.forEach(node => node.remove());
+  // 只移除本輪錯誤的關聯，保留欄位原本的格式與操作說明。
+  form.querySelectorAll('[aria-invalid],[aria-describedby]').forEach(node => {
     node.removeAttribute('aria-invalid');
-    node.removeAttribute('aria-describedby');
+    const descriptions = (node.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter(id => id && !errorIds.has(id));
+    if (descriptions.length) node.setAttribute('aria-describedby', descriptions.join(' '));
+    else node.removeAttribute('aria-describedby');
   });
 }
 
@@ -66,7 +73,10 @@ export function formErrors(form, error) {
     if (!(input instanceof HTMLElement)) continue;
     input.setAttribute('aria-invalid', 'true');
     const hint = element('span', { className: 'field-error', id: `${input.id}-error` }, message);
-    input.setAttribute('aria-describedby', hint.id);
+    input.setAttribute(
+      'aria-describedby',
+      [input.getAttribute('aria-describedby'), hint.id].filter(Boolean).join(' ')
+    );
     input.closest('.form-field,.admin-field,.terms-consent')?.append(hint);
     first ??= input;
   }

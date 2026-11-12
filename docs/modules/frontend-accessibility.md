@@ -38,3 +38,9 @@ docker compose run --rm --no-deps frontend
 ```
 
 修改來源後重新建置，公開靜態頁另走內容發布，確認HTML引用的新資產版本。隔離Firefox／Orca的啟停及證據收集見 [隔離無障礙工具](isolated-accessibility.md)，結束後停止隔離讀屏。
+
+## 欄位錯誤與既有說明
+
+`formErrors()`在欄位原有aria-describedby後追加本次錯誤提示ID。`clearFieldErrors()`先記錄本次.field-error的ID，移除提示及aria-invalid時只刪除這些關聯，保留電話格式等原始說明。一般input及data-field-name複合欄位使用相同規則。
+
+`field-error-descriptions.test.mjs`驗證重複報錯、清除、焦點、原有多個說明及沒有原說明的情況。admin-state與attraction-form的DOM替身提供對應的getAttribute及複合selector行為，避免把替身缺少瀏覽器API誤判為產品錯誤。

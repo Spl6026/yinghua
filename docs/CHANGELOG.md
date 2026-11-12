@@ -4,6 +4,12 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-11-12 保留欄位原有的操作說明
+
+Browser以自有景點電話輸入not-a-phone，保存回422，重現aria-describedby由phone-help被覆蓋為place-phone-error。共用formErrors改為追加錯誤ID，clearFieldErrors只移除當輪錯誤關聯。複測報錯時同時保留phone-help與place-phone-error，確認重新載入後只留phone-help，無效狀態解除。後端拒絕無效輸入，業務資料未被修改。
+
+新增3項直接回歸，涵蓋一般／複合欄位、重複驗證與無原有說明；兩個既有DOM替身補齊getAttribute、ID及複合選擇器。第一輪有3項替身不相容失敗，修正後完整前端350項全部通過，Prettier通過。原失敗與最終結果分別保留在frontend.log、frontend-final.log；前後DOM證據為field-help-before／after.json。PHP、API與資料表均未修改。
+
 ## 2026-11-12 無障礙補驗的文字對比修正
 
 以最新main的b6fd568為起點，在codex/accessibility-acceptance-20261112補做驗收計畫C。儀表板「未刪除資料總數」原對比3.37，首頁「/ 07」原對比4.05，均為一般小字。states.css覆寫前者為現有muted、後者為#ded2bd，保留尺寸與版型。Browser複測儀表板58個純色文字樣本無失敗、最低5.1，首頁分段新色確認載入，純色探針無失敗。

@@ -37,6 +37,9 @@ class Node {
     this.attrs[key] = value;
     if (key === 'id') this.id = value;
   }
+  getAttribute(key) {
+    return this.attrs[key] ?? null;
+  }
   removeAttribute(key) {
     delete this.attrs[key];
   }
@@ -61,6 +64,8 @@ class Node {
     if (selector === '*') return all;
     if (selector.startsWith('input,select'))
       return all.filter(x => ['input', 'select', 'textarea'].includes(x.tag) || x.attrs['data-write']);
+    if (selector === '[aria-invalid],[aria-describedby]')
+      return all.filter(node => node.attrs['aria-invalid'] || node.attrs['aria-describedby']);
     if (selector === '[aria-invalid]') return all.filter(x => x.attrs['aria-invalid']);
     if (selector === '.field-error') return all.filter(x => x.className === 'field-error');
     if (selector === '[data-field-name]') return all.filter(x => x.dataset.fieldName);
