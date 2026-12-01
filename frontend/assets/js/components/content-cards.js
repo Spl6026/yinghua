@@ -19,7 +19,7 @@ export function attractionCardData(item) {
 
 export function placeCard(item) {
   const card = element('article', { className: 'place-card reveal' });
-  const image = imageBlock('place-image', item.image, item.name);
+  const image = imageBlock('place-image', item.image, item.imageAlt || item.name);
   // 圖片區內含收藏按鈕，所以用 role="group"；若用 img 語意會把互動子元素從無障礙樹隱藏。
   image.setAttribute('role', 'group');
   image.append(
