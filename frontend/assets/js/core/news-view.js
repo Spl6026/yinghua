@@ -16,14 +16,14 @@ export function newsCards(items) {
           '</div>',
           () => `<span class="news-card-tag">${escapeHtml(newsLabel(item.type))}</span></div>`
         );
-        return `<a class="news-item news-card reveal in-view" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="閱讀文章：${escapeHtml(item.title)}（另開新分頁）">${image}<div class="news-card-body"><div class="news-item-top"><span>新竹現場</span><time datetime="${escapeHtml(item.publishAt)}">${escapeHtml(date)}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><div class="news-card-footer"><span>發布日期　${escapeHtml(date)}</span><strong>閱讀文章 <span aria-hidden="true">↗</span></strong></div></div></a>`;
+        return `<a class="news-item news-card reveal in-view" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${image}<div class="news-card-body"><div class="news-item-top"><span>新竹現場</span><time datetime="${escapeHtml(item.publishAt)}">${escapeHtml(date)}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><div class="news-card-footer"><span>發布日期　${escapeHtml(date)}</span><strong>閱讀文章 <span aria-hidden="true">↗</span></strong></div></div><span class="sr-only">（另開新分頁）</span></a>`;
       })
       .join('') || '<p class="empty-results">目前沒有符合分類的消息。</p>'
   );
 }
 export function newsFeatured(item) {
   if (!item) return '<p class="empty-results">目前沒有活動與消息。</p>';
-  return `<div class="news-feature">${contentImage(item, 'news-feature-photo')}<div><span class="news-tag">推薦・${escapeHtml(newsLabel(item.type))}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><a class="text-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="閱讀${escapeHtml(item.title)}（另開新分頁）">閱讀${item.type === 'event' ? '活動' : '消息'}資訊 <span>→</span></a></div></div>`;
+  return `<div class="news-feature">${contentImage(item, 'news-feature-photo')}<div><span class="news-tag">推薦・${escapeHtml(newsLabel(item.type))}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><a class="text-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">閱讀${item.type === 'event' ? '活動' : '消息'}資訊 <span>→</span><span class="sr-only">（另開新分頁）</span></a></div></div>`;
 }
 export function newsDetail(item) {
   const dates = [

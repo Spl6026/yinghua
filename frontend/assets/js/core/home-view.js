@@ -13,7 +13,7 @@ export function homeNewsRows(items) {
         const weekday = taipeiEnglish(date, { weekday: 'short' });
         const label = item.eventStartAt ? '活動日期' : '發布日期';
         // 首頁的消息入口與消息列表一致，事先告知會另開分頁。
-        return `<a class="event-row reveal in-view" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="閱讀${escapeHtml(item.title)}（另開新分頁）"><span class="event-date" aria-label="${label} ${escapeHtml(contentDate(stamp))}"><b>${escapeHtml(day)}</b><small>${escapeHtml(month + ' / ' + weekday)}</small></span><span class="event-type">${escapeHtml(item.eventLabel || (item.type === 'event' ? '活動消息' : '城市消息'))}</span><strong>${escapeHtml(item.title)}</strong><span class="event-location">${escapeHtml(item.eventLocation)}</span><span class="event-arrow" aria-hidden="true">↗</span></a>`;
+        return `<a class="event-row reveal in-view" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"><span class="event-date" aria-label="${label} ${escapeHtml(contentDate(stamp))}"><b>${escapeHtml(day)}</b><small lang="en">${escapeHtml(month + ' / ' + weekday)}</small></span><span class="event-type">${escapeHtml(item.eventLabel || (item.type === 'event' ? '活動消息' : '城市消息'))}</span><strong>${escapeHtml(item.title)}</strong><span class="event-location">${escapeHtml(item.eventLocation)}</span><span class="event-arrow" aria-hidden="true">↗</span><span class="sr-only">（另開新分頁）</span></a>`;
       })
       .join('') || '<p class="empty-results">目前沒有活動與消息。</p>'
   );
