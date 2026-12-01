@@ -32,6 +32,36 @@ def main():
             root_sql(f"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
             created.append(name)
             root_sql(f"GRANT ALL ON `{name}`.* TO '{user}'@'%';")
+            if mode == 'fresh':
+                php(name, r"""
+                $dir = sys_get_temp_dir().'/migration-format-'.bin2hex(random_bytes(8));
+                mkdir($dir);
+                $file = $dir.'/format-test.sql';
+                $migrator = new Yinghua\Adapters\SchemaMigrator($db);
+                $statement = "CREATE TEMPORARY TABLE format_probe (id INT)";
+                try {
+                    foreach ([$statement, "SELECT 1;\n-- @statement\n".$statement,
+                        "-- @statement\n".$statement."\n-- @statement\n-- empty"] as $invalid) {
+                        file_put_contents($file, $invalid);
+                        try {
+                            $migrator->migrate($dir);
+                            throw new LogicException('Invalid file accepted.');
+                        } catch (RuntimeException $error) {
+                            if (!str_contains($error->getMessage(), 'format-test.sql')) throw $error;
+                        }
+                        if ($db->row("SELECT version FROM schema_migrations WHERE version='format-test.sql'") !== null)
+                            throw new LogicException('Invalid migration registered.');
+                    }
+                    file_put_contents($file, "/* heading */\r\n-- @statement\r\n".$statement);
+                    $migrator->migrate($dir);
+                    $migrator->migrate($dir);
+                    $db->execute("INSERT INTO format_probe VALUES (1)");
+                    $db->execute("DELETE FROM schema_migrations WHERE version='format-test.sql'");
+                } finally {
+                    unlink($file);
+                    rmdir($dir);
+                }
+                """)
             if mode=='upgrade':
                 php(name,f"(new Yinghua\\Adapters\\SchemaMigrator($db))->migrate('/var/www/app/.build/{directory.name}');"+r"""
                 $db->execute("INSERT INTO members(id,email,display_name,password_hash) VALUES('04000000-0000-4000-8000-000000000001','schema@example.test','升級前會員',:hash)",['hash'=>password_hash('schema-fixture-only',PASSWORD_ARGON2ID)]);
