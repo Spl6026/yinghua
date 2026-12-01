@@ -5,6 +5,10 @@
 .stat-card small {
   color: var(--muted);
 }
+.admin-nav[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .split-index span {
   color: #ded2bd;
 }
@@ -231,6 +235,15 @@ select:focus-visible,
 summary:focus-visible {
   outline: 3px solid #a7793e;
   outline-offset: 3px;
+}
+/* 深色導覽與主視覺需要更亮的焦點線。 */
+.admin-sidebar :focus-visible,
+.hero :focus-visible {
+  outline-color: #ded2bd;
+}
+.place-image .favorite-button:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 8px #293129;
 }
 button,
 a,

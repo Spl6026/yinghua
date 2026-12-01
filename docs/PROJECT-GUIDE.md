@@ -77,7 +77,7 @@
 
 ## 六、資料庫
 
-21 支 migration（`backend/database/migrations/`，只新增不修改）建立 33 張業務資料表；另有 1 張由 `db:migrate` 自動建立的 migration 紀錄表：
+23 支 migration（`backend/database/migrations/`，只新增不修改）建立 33 張業務資料表；另有 1 張由 `db:migrate` 自動建立的 migration 紀錄表：
 
 | 類別 | 資料表 |
 | --- | --- |

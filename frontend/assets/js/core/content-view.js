@@ -21,7 +21,8 @@ export function contentDate(stamp, options = {}) {
 }
 export function contentImage(item, className, tint = '') {
   const image = item.image || '/assets/image-placeholder.svg';
-  return `<div class="${className}" role="img" aria-label="${escapeHtml(item.imageAlt || '圖片尚未提供')}" data-image-url="${escapeHtml(image)}" style="background-image:${tint}url(${escapeHtml(JSON.stringify(image))})"></div>`;
+  const description = item.image ? item.imageAlt || item.title || '封面圖片' : '圖片尚未提供';
+  return `<div class="${className}" role="img" aria-label="${escapeHtml(description)}" data-image-url="${escapeHtml(image)}" style="background-image:${tint}url(${escapeHtml(JSON.stringify(image))})"></div>`;
 }
 export function pageHref(path, type, page) {
   const params = new URLSearchParams();
@@ -42,6 +43,7 @@ export function fallbackContentImages(root = document) {
     const probe = new Image();
     probe.onerror = () => {
       node.style.backgroundImage = 'url("/assets/image-placeholder.svg")';
+      if (node.hasAttribute('aria-label')) node.setAttribute('aria-label', '圖片暫時無法顯示');
     };
     probe.src = node.dataset.imageUrl;
   });

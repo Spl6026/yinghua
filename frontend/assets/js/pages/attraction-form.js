@@ -99,10 +99,13 @@ export async function initializeAttractionForm(identity, page) {
   }
   function photo(url) {
     preview.src = url || '/assets/image-placeholder.svg';
-    preview.alt = form.elements.imageAlt.value || '景點圖片預覽';
+    preview.alt = url ? form.elements.imageAlt.value || '景點圖片預覽' : '圖片尚未提供';
   }
   preview.addEventListener('error', () => {
-    if (!preview.src.endsWith('/assets/image-placeholder.svg')) preview.src = '/assets/image-placeholder.svg';
+    if (!preview.src.endsWith('/assets/image-placeholder.svg')) {
+      preview.alt = '圖片暫時無法顯示';
+      preview.src = '/assets/image-placeholder.svg';
+    }
   });
   form.addEventListener('input', () => state.markDirty({ refresh: false }));
   async function load() {

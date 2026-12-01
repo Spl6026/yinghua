@@ -1870,6 +1870,10 @@ a {
   .primary-nav a:after {
     display: none;
   }
+  .primary-nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 
   .hero-backdrop {
     background-position: 58% center;

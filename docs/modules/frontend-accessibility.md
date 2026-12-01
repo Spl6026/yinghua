@@ -29,6 +29,13 @@ Session提示將帳號與說明關聯到標題，模式轉換時聚焦訊息。�
 
 ## 驗證入口
 
+專案根目錄可執行 `python -X utf8 backend/tests/aa_checklist.py`。先啟動及發布隔離站 `localhost:8081`。腳本使用 Playwright Chromium，Windows 亦可設定 `$env:AA_BROWSER_CHANNEL = 'msedge'` 使用既有 Edge。入口建立一次性測試資料並在結束後清理。
+
+`artifacts/aa-checklist/report.json` 記錄九項狀態、固定頁與從列表連入的發布詳情在 1280／320 CSS 像素的無障礙樹、圖片名稱、閱讀順序、語言及欄位資料。附加 JSON 檔路徑可讀入人工複核證據。格式如 `{"1.1.1":{"result":"pass","evidence":"本版圖片與讀屏對照紀錄的位置"}}`，發現問題填 `fail`。退出碼 1 表示有問題或採證失敗，2 表示仍需複核，0 表示所有列都有通過證據。每次建置應使用該版的複核資料。主入口一併執行以下兩種實測。
+
+- `aa-native-zoom.mjs` 用隔離 Chromium 的暫時擴充套件設定真正的 200%／400% 縮放，操作搜尋、登入、行程儲存及後台表單，輸出 `native-zoom.json` 和畫面。
+- `aa-image-contrast.mjs` 比較同位置顯示／隱藏字形的兩張截圖，使用字形覆蓋的實際背景計算對比，輸出 `image-contrast.json`。逐頁 axe 掃描的違規和無法自判項目另記於 `report.json`。
+
 `menu-state.test.mjs`、`dialog-keyboard.test.mjs`、`session-prompt.test.mjs`及`language-passages.test.mjs`驗證共用行為。Docker測試通過後另以真實Browser操作。
 
 ```sh

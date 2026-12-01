@@ -149,6 +149,8 @@ export async function initializeTripEditor({ tripId, intent }) {
       render();
       status(message, text);
     } catch (error) {
+      // 欄位須先解除停用，錯誤提示才能把焦點帶到可修正的欄位。
+      working = false;
       fail(error, { focusResult });
     } finally {
       working = false;

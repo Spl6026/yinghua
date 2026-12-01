@@ -83,6 +83,7 @@ test('真正產生首頁、片單及詳情：無 JS 可讀、安全編碼、下�
     assert.doesNotMatch(cinema, /10\.10—10\.16/);
     assert.equal((cinema.match(/class="cinema-row/g) || []).length, 2);
     assert.match(cinema, /data-managed-films="true"/);
+    assert.match(cinema, /<small lang="en">MON \/ DEC<\/small>/);
     assert.equal(publish('b', []).status, 0);
     await assert.rejects(readFile(join(directory, 'current/films/film-test.html'), 'utf8'), {
       code: 'ENOENT',

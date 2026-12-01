@@ -38,7 +38,7 @@ class FilmSeeder
                 throw new RuntimeException('Active fixed administrator required.');
             }
             foreach ($items as $index => $item) {
-                if (!is_array($item) || !is_string($item['title'] ?? null) || !is_string($item['slug'] ?? null)
+                if (!is_array($item) || !is_string($item['title'] ?? null) || !is_string($item['posterAlt'] ?? null) || !is_string($item['slug'] ?? null)
                     || !is_string($item['genre'] ?? null) || !is_string($item['synopsis'] ?? null)
                     || !is_string($item['posterUrl'] ?? null) || parse_url($item['posterUrl'], PHP_URL_HOST) !== 'images.unsplash.com') {
                     throw new RuntimeException('Unexpected controlled film.');
@@ -52,7 +52,7 @@ class FilmSeeder
                     'genre' => $item['genre'],
                     'synopsis' => $item['synopsis'],
                     'posterUrl' => $item['posterUrl'],
-                    'posterAlt' => $item['title'] . '電影海報',
+                    'posterAlt' => $item['posterAlt'],
                     'posterSource' => '原始交付展示素材',
                     'posterLicense' => '正式上線前須確認授權',
                     'status' => 'published',

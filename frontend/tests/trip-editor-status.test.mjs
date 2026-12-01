@@ -19,9 +19,16 @@ test('儲存後再編輯名稱、日期、時間與備註會替換舊成功訊�
     items: [{ attractionId: 'a', note: '', startTime: null }],
   };
   let editStop;
+  let rejectSave = false;
   const api = {
     get: async () => ({ itinerary: trip }),
-    save: async (_id, body) => ({ itinerary: { ...trip, ...body, version: 2 } }),
+    save: async (_id, body) => {
+      if (rejectSave)
+        throw Object.assign(new Error('請修正行程名稱。'), {
+          fieldErrors: { title: '請輸入 200 字內的行程名稱。' },
+        });
+      return { itinerary: { ...trip, ...body, version: 2 } };
+    },
     routes: async () => ({ items: [] }),
   };
   const module = await loadModule('pages/trip-editor.js', {
@@ -44,7 +51,12 @@ test('儲存後再編輯名稱、日期、時間與備註會替換舊成功訊�
       status: (target, text) => {
         target.textContent = text;
       },
-      formErrors() {},
+      formErrors(_form, error) {
+        if (!error.fieldErrors?.title) return false;
+        assert.equal(node('trip-title').disabled, false);
+        node('trip-title').focus();
+        return true;
+      },
       onPageReturn() {},
       unsavedChanges() {},
     },
@@ -71,4 +83,9 @@ test('儲存後再編輯名稱、日期、時間與備註會替換舊成功訊�
     assert.match(node('trip-status').textContent, /尚未儲存/);
     assert.doesNotMatch(node('trip-status').textContent, /已儲存至帳號/);
   }
+  rejectSave = true;
+  await form.dispatch('submit', { preventDefault() {} });
+  await settle();
+  assert.match(node('trip-status').textContent, /請修正行程名稱/);
+  assert.equal(document.activeElement, node('trip-title'));
 });

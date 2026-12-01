@@ -18,6 +18,7 @@ export function screeningPeriodLabel(period) {
 }
 const cover = (film, className) => {
   const url = film.image || '/assets/image-placeholder.svg';
+  const description = film.image ? film.imageAlt || film.title + '電影海報' : '圖片尚未提供';
   // 原型首頁與片單的海報各有不同的遮色層，詳情頁則維持原圖。
   const tint =
     className === 'film-art'
@@ -25,7 +26,7 @@ const cover = (film, className) => {
       : className === 'cinema-poster'
         ? 'linear-gradient(0deg,rgba(18,24,20,.08),rgba(18,24,20,.08)),'
         : '';
-  return `<div class="${className}" data-image-url="${escapeHtml(url)}" role="img" aria-label="${escapeHtml(film.imageAlt || film.title + '電影海報')}" style="background-image:${tint}url(${escapeHtml(JSON.stringify(url))})"></div>`;
+  return `<div class="${className}" data-image-url="${escapeHtml(url)}" role="img" aria-label="${escapeHtml(description)}" style="background-image:${tint}url(${escapeHtml(JSON.stringify(url))})"></div>`;
 };
 export function weeklyFilms(films, period) {
   if (!period) return [];
@@ -51,7 +52,7 @@ export function filmRows(films) {
     rows
       .map(({ film, screening }) => {
         const d = screeningDate(screening.startsAt);
-        return `<article class="cinema-row">${cover(film, 'cinema-poster')}<div class="cinema-date">${escapeHtml(d.date)}<small>${escapeHtml(d.day)} / ${escapeHtml(d.month)}</small></div><div class="cinema-info"><span>${escapeHtml(film.genre || '城市放映')}</span><h3>${escapeHtml(film.title)}</h3><p>${escapeHtml(film.synopsis)}</p></div><div class="cinema-time">◷ ${escapeHtml(d.time)}</div><a class="button button-outline" href="${escapeHtml(film.url)}">場次介紹 ↗</a></article>`;
+        return `<article class="cinema-row">${cover(film, 'cinema-poster')}<div class="cinema-date">${escapeHtml(d.date)}<small lang="en">${escapeHtml(d.day)} / ${escapeHtml(d.month)}</small></div><div class="cinema-info"><span>${escapeHtml(film.genre || '城市放映')}</span><h3>${escapeHtml(film.title)}</h3><p>${escapeHtml(film.synopsis)}</p></div><div class="cinema-time">◷ ${escapeHtml(d.time)}</div><a class="button button-outline" href="${escapeHtml(film.url)}">場次介紹 ↗</a></article>`;
       })
       .join('') || '<p class="empty-results">目前沒有本週映演場次。</p>'
   );
