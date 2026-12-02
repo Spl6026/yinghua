@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, realpath, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,8 +148,13 @@ test('同版本缺少詳情時重新發布可修復，缺圖詳情和卡片都�
     render();
     const detail = join(directory, 'current/places/test-place.html');
     const old = await realpath(join(directory, 'current'));
+    if (process.platform !== 'win32') {
+      assert.ok((await stat(old)).mode & 0o001);
+      await chmod(old, 0o700);
+    }
     render();
     assert.equal(await realpath(join(directory, 'current')), old);
+    if (process.platform !== 'win32') assert.ok((await stat(old)).mode & 0o001);
     await rm(detail);
     render();
     assert.notEqual(await realpath(join(directory, 'current')), old);

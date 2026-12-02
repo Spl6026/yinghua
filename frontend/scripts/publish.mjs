@@ -13,6 +13,7 @@ import {
   readdir,
   stat,
   mkdtemp,
+  chmod,
 } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
@@ -129,7 +130,8 @@ if (!root) {
   }
 }
 // 同一 volume 的 symlink rename 是啟用點；PHP 與 Nginx 都讀 current。
-await realpath(root);
+// 暫存目錄預設只有發布者能進入；啟用前讓 Nginx 可依網址讀檔。
+await chmod(root, 0o755);
 const temporary = join(output, `.current-${process.pid}`);
 await rm(temporary, { force: true });
 await symlink(root, temporary);
