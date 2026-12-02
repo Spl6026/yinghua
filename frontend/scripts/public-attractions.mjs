@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { escapeHtml } from '../assets/js/core/content-view.js';
 import { openingHoursLines } from '../assets/js/core/opening-hours.js';
 import { contentDetailUrl, contentKind } from '../assets/js/core/content-kinds.js';
+import { placeCardHtml } from '../assets/js/components/content-cards.js';
 import { mustReplace } from './html-edit.mjs';
 
 export const attractionUrl = item => contentDetailUrl(contentKind('attraction'), item);
@@ -16,12 +17,8 @@ const localDate = value =>
     month: '2-digit',
     day: '2-digit',
   }).format(new Date(value));
-// 含收藏控制的圖片區，要讓互動子元素保留在無障礙樹中。
-const image = (item, className) =>
-  `<div class="${className}" data-image-url="${escapeHtml(item.image)}" role="${className === 'place-image' ? 'group' : 'img'}" aria-label="${escapeHtml(item.imageAlt || item.name)}" style="background-image:url(&quot;${escapeHtml(item.image || '/assets/image-placeholder.svg')}&quot;)"></div>`;
-// 選填文字不補預設內容；與瀏覽器端卡片一致，省略空段落與多餘的分隔符號。
-const card = item =>
-  `<article class="place-card reveal in-view">${image(item, 'place-image').replace('</div>', () => `<span class="place-type">${escapeHtml(item.typeLabel || item.category)}</span><button type="button" class="favorite-button" aria-label="收藏${escapeHtml(item.name)}" aria-pressed="false" data-favorite="${escapeHtml(item.id)}">♡</button></div>`)}<div class="place-body"><span class="place-area">${[item.district, item.recommendationLabel || '在地推薦'].filter(Boolean).map(escapeHtml).join('　/　')}</span><h3>${escapeHtml(item.name)}</h3>${item.summary ? `<p>${escapeHtml(item.summary)}</p>` : ''}<div class="place-details"><span>◷ ${escapeHtml(item.hours || '依店家公告')}</span><span class="place-actions"><a href="${escapeHtml(url(item))}">看介紹 ↗</a><button type="button" data-add-stop="${escapeHtml(item.id)}">＋ 行程</button></span></div></div></article>`;
+const detailImage = item =>
+  `<div class="detail-cover" data-image-url="${escapeHtml(item.image)}" role="img" aria-label="${escapeHtml(item.imageAlt || item.name)}" style="background-image:url(&quot;${escapeHtml(item.image || '/assets/image-placeholder.svg')}&quot;)"></div>`;
 
 export async function publishAttractions(source, snapshot, page) {
   for (const kind of ['explore', 'food']) {
@@ -32,7 +29,10 @@ export async function publishAttractions(source, snapshot, page) {
       /(<div class="place-grid" id="place-grid">)[\s\S]*?(<\/div>)/,
       (_, open, close) =>
         open +
-        (items.slice(0, 12).map(card).join('') || '<p class="empty-results">目前沒有地點資訊。</p>') +
+        (items
+          .slice(0, 12)
+          .map(item => placeCardHtml({ ...item, url: url(item) }))
+          .join('') || '<p class="empty-results">目前沒有地點資訊。</p>') +
         close
     );
     // 只有城市散策頁的分類分頁帶有筆數，美食頁的分類沒有，所以這裡允許找不到。
@@ -75,7 +75,7 @@ export async function publishAttractions(source, snapshot, page) {
           `<a class="text-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
       )
       .join('　');
-    const body = `<section class="section-pad detail-page">${image(item, 'detail-cover')}<div class="detail-body"><p class="eyebrow">CITY STORY / DETAIL</p><h1>${escapeHtml(item.name)}</h1>${item.summary ? `<p class="detail-lead">${escapeHtml(item.summary)}</p>` : ''}${item.description
+    const body = `<section class="section-pad detail-page">${detailImage(item)}<div class="detail-body"><p class="eyebrow">CITY STORY / DETAIL</p><h1>${escapeHtml(item.name)}</h1>${item.summary ? `<p class="detail-lead">${escapeHtml(item.summary)}</p>` : ''}${item.description
       .split(/\n\s*\n/)
       .filter(text => text.trim())
       .map(text => `<p>${escapeHtml(text).replaceAll('\n', '<br>')}</p>`)

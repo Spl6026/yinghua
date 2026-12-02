@@ -2,7 +2,7 @@ import { memberResourcesApi } from '../api/member-resources-api.js';
 import { requireSession, handleSessionExpiry } from '../core/session.js';
 import { element, status } from '../core/ui.js';
 import { mountMemberActions } from '../core/member-actions.js';
-import { placeCard, attractionCardData } from '../components/content-cards.js';
+import { placeCard } from '../components/content-cards.js';
 import { FAVORITE_CHANGED, onPageEvent } from '../core/page-events.js';
 
 // 私人收藏與公開卡片分開處理；收藏項目不可用時，不從草稿補出名稱或圖片。
@@ -17,11 +17,7 @@ let cursor = '',
   generation = 0;
 
 function card(record) {
-  if (record.attraction) {
-    const node = placeCard(attractionCardData(record.attraction));
-    node.classList.add('in-view');
-    return node;
-  }
+  if (record.attraction) return placeCard(record.attraction);
   const node = element('article', { className: 'place-card member-unavailable' });
   const body = element('div', { className: 'place-body' });
   body.append(
