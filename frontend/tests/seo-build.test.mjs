@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, writeFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -59,6 +59,10 @@ test('實際固定頁建置使用運行 origin，保護頁不依賴發布且不�
     assert.ok(admins.includes('<a class="admin-preview" href="/index.html">查看網站 ↗</a>'));
     assert.match(register, /href="\/terms.html" target="_blank" rel="noopener"/);
     assert.match(register, /href="\/privacy.html" target="_blank" rel="noopener"/);
+    await writeFile(join(directory, 'pages/zz-broken.html'), '{{UNKNOWN_TEMPLATE}}');
+    const failed = spawnSync(process.execPath, [join(directory, 'scripts/build.mjs')]);
+    assert.notEqual(failed.status, 0);
+    assert.equal(await readFile(join(directory, 'dist/register.html'), 'utf8'), register);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
