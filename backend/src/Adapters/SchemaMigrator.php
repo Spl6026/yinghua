@@ -14,6 +14,10 @@ class SchemaMigrator
 
     public function migrate(string $directory): void
     {
+        $files = glob($directory . '/*.sql');
+        if (!$files) {
+            throw new RuntimeException('No SQL migrations found in ' . $directory);
+        }
         $this->database->pdo->exec(
             'CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(100) PRIMARY KEY,checksum CHAR(64) NOT NULL,applied_statements INT UNSIGNED NOT NULL DEFAULT 0,applied_at DATETIME NULL) ENGINE=InnoDB',
         );
@@ -22,7 +26,7 @@ class SchemaMigrator
             throw new RuntimeException('Another migration is running.');
         }
         try {
-            foreach (glob($directory . '/*.sql') ?: [] as $file) {
+            foreach ($files as $file) {
                 $this->apply($file);
             }
         } finally {
@@ -47,9 +51,9 @@ class SchemaMigrator
                 throw new RuntimeException('Empty migration statement in ' . $version);
             }
         }
-        $checksum = hash('sha256', $sql);
+        $checksum = MigrationChecksum::canonical($sql);
         $record = $this->database->row('SELECT * FROM schema_migrations WHERE version=:version', ['version' => $version]);
-        if ($record !== null && (new Row($record))->string('checksum') !== $checksum) {
+        if ($record !== null && !MigrationChecksum::matches($sql, (new Row($record))->string('checksum'))) {
             throw new RuntimeException('Migration checksum changed: ' . $version);
         }
         $this->database->execute(
