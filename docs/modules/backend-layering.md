@@ -126,3 +126,7 @@ Controller／Service／Repository 分別處理 HTTP、使用案例與 SQL；Cont
 已退出網站流程的 content-preview／google-summary 路由，以及 AttractionContentController、AttractionSummary、GoogleSummaryProvider、PlaceSummaryProvider、GoogleSummary、ExternalRequestSlot 專用鏈已刪除；路由、組裝、契約與測試一併清理。現行 Google 資料從 MapResolver 的匯入候選取得，不再保留另一條即時簡介服務。
 
 Controller 中幾行相同的輸入／回應轉換仍保留明確型別，沒有必要只為消除這些小片段再加入通用 CRUD 基底類別、反射或任意參數配置。Composition／ApiControllers 雖集中多個依賴，仍是組裝入口，並非讓每個 Service 自行查找依賴的容器。
+
+## 資料庫遷移格式
+
+每段 SQL 以獨立一行 `-- @statement` 開始。檔頭可放說明註解。遷移器會先驗證整份檔案，遇到缺少標記、標記前已有 SQL 或空段落即中止；檢查通過後才登記檔名、校驗碼與執行進度。

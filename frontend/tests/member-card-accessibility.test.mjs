@@ -1,42 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadWithSandbox } from './support/sandbox-module.mjs';
+import { placeCardHtml } from '../assets/js/components/content-cards.js';
 
-test('景點收藏控制不被上層 img 語意隱藏，且保留完整可讀名稱', async () => {
-  const sandbox = {
-    element: (tag, attributes = {}, text) => ({
-      tag,
-      attrs: { ...attributes },
-      text,
-      style: {},
-      children: [],
-      setAttribute(key, value) {
-        this.attrs[key] = value;
-      },
-      append(...nodes) {
-        for (const node of nodes) {
-          node.parent = this;
-          this.children.push(node);
-        }
-      },
-    }),
-  };
-  const { placeCard } = await loadWithSandbox('components/content-cards.js', sandbox);
-  const card = placeCard({
-    id: 'a',
-    name: '景點甲',
-    image: '/example.png',
-    url: '/places/a.html',
-    hours: '',
-    rating: '',
-  });
-  const descendants = node => [node, ...node.children.flatMap(descendants)];
-  const favorite = descendants(card).find(node => node.attrs['data-favorite']);
-  assert.equal(favorite.attrs['aria-label'], '收藏景點甲');
-  for (let parent = favorite.parent; parent; parent = parent.parent)
-    assert.notEqual(parent.attrs.role, 'img');
-  assert.ok(
-    descendants(card).some(node => node.text === '◷ 依店家公告'),
-    '選填營業時間留空時仍提供可讀提示'
-  );
+test('景點卡保留收藏名稱、圖片群組、行程操作及選填欄位規則', () => {
+  const item = { id: 'a', name: '景點甲', image: '/example.png', url: '/places/a.html' };
+  const html = placeCardHtml(item);
+  assert.match(html, /role="group" aria-label="景點甲"/);
+  assert.match(html, /aria-label="收藏景點甲" aria-pressed="false" data-favorite="a"/);
+  assert.match(html, /◷ 依店家公告/);
+  assert.match(html, /data-add-stop="a"/);
+  assert.doesNotMatch(html, /<p>/);
+  const described = placeCardHtml({ ...item, summary: 'A & B', imageAlt: '門廊' });
+  assert.match(described, /<p>A &amp; B<\/p>/);
+  assert.match(described, /aria-label="門廊"/);
+  assert.match(placeCardHtml({ ...item, image: '' }), /aria-label="圖片尚未提供"/);
 });

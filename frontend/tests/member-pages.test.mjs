@@ -161,7 +161,6 @@ async function fixture(page, search = '', preset = {}) {
     tripStopEditor: item => Object.assign(new Node('article'), { item }),
     memberItineraryStop: item => Object.assign(new Node(), { item }),
     placeCard: item => Object.assign(new Node(), { item }),
-    attractionCardData: item => item,
     mountMemberActions: async () => {},
   };
   await loadWithSandbox(`pages/${page}.js`, sandbox);

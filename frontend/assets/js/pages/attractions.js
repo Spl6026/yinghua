@@ -1,6 +1,6 @@
 // 初次內容由靜態 HTML 提供，篩選與換頁才呼叫公開 API。
 import { element, status } from '../core/ui.js';
-import { placeCard, attractionCardData as cardData } from '../components/content-cards.js';
+import { placeCard } from '../components/content-cards.js';
 import { mountMemberActions } from '../core/member-actions.js';
 import { fallbackContentImages } from '../core/content-view.js';
 import { publicApi } from '../api/public-api.js';
@@ -96,20 +96,10 @@ if (typeof document !== 'undefined' && document.body.dataset.managedAttractions)
           requestedPage = state.page;
           writeUrl(false, state.page);
         }
-        grid.replaceChildren(
-          ...data.items.map(item => {
-            const card = placeCard(cardData(item));
-            card.classList.add('in-view');
-            const cover = card.querySelector('.place-image');
-            cover.dataset.imageUrl = item.image;
-            cover.setAttribute('aria-label', item.imageAlt);
-            return card;
-          })
-        );
+        grid.replaceChildren(...data.items.map(placeCard));
         if (!data.items.length)
           grid.append(element('p', { className: 'empty-results' }, '找不到符合條件的地點，試試其他關鍵字。'));
         markTabs(data.counts);
-        fallbackContentImages();
         void mountMemberActions();
         label.textContent = `第 ${state.page} 頁，共 ${state.total} 筆`;
         status(message, `找到 ${state.total} 筆景點。`);

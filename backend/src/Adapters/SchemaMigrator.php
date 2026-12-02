@@ -37,6 +37,16 @@ class SchemaMigrator
             throw new RuntimeException('Cannot read migration.');
         }
         $version = basename($file);
+        // 先檢查整份檔案，再記錄版本；避免漏寫分隔標記時跳過 SQL 卻顯示成功。
+        $parts = preg_split('/^-- @statement[^\S\r\n]*\r?$/m', $sql);
+        if ($parts === false || count($parts) < 2 || self::hasSql(array_shift($parts))) {
+            throw new RuntimeException('Missing or misplaced -- @statement in ' . $version);
+        }
+        foreach ($parts as $statement) {
+            if (!self::hasSql($statement)) {
+                throw new RuntimeException('Empty migration statement in ' . $version);
+            }
+        }
         $checksum = hash('sha256', $sql);
         $record = $this->database->row('SELECT * FROM schema_migrations WHERE version=:version', ['version' => $version]);
         if ($record !== null && (new Row($record))->string('checksum') !== $checksum) {
@@ -47,11 +57,7 @@ class SchemaMigrator
             ['version' => $version, 'checksum' => $checksum],
         );
         $done = $record === null ? 0 : (new Row($record))->integer('applied_statements');
-        $parts = preg_split('/^-- @statement\s*$/m', $sql);
-        if ($parts === false) {
-            throw new RuntimeException('Invalid migration format.');
-        }
-        foreach (array_slice($parts, 1) as $index => $statement) {
+        foreach ($parts as $index => $statement) {
             if ($index < $done) {
                 continue;
             }
@@ -66,5 +72,11 @@ class SchemaMigrator
             'UPDATE schema_migrations SET applied_at=COALESCE(applied_at,UTC_TIMESTAMP()) WHERE version=:version',
             ['version' => $version],
         );
+    }
+
+    private static function hasSql(string $section): bool
+    {
+        // MariaDB 的版本條件註解可能執行 SQL，不能當作普通檔頭註解略過。
+        return preg_match('~\A(?:\s|;|--(?=\s|$)[^\r\n]*|\#[^\r\n]*|/\*(?![!+]|M!)[\s\S]*?\*/)*\z~i', $section) !== 1;
     }
 }

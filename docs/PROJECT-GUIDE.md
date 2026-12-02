@@ -77,6 +77,8 @@
 
 ## 六、資料庫
 
+資料庫遷移檔的分隔標記與檔頭檢查見[後端分層指南](modules/backend-layering.md#資料庫遷移格式)。公開首屏、互動列表與會員收藏使用同一個景點卡片元件，入口見[景點指南](modules/attractions.md)。
+
 23 支 migration（`backend/database/migrations/`，只新增不修改）建立 33 張業務資料表；另有 1 張由 `db:migrate` 自動建立的 migration 紀錄表：
 
 | 類別 | 資料表 |

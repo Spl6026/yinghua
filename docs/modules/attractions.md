@@ -32,6 +32,8 @@ U-09／E-20 另新增共用營業週表：人工與 Google 帶入皆經 OpeningH
 
 ## 公開頁與原型對照
 
+景點卡片的共用版型是 `frontend/assets/js/components/content-cards.js` 的 `placeCardHtml`。Node 發布首屏和瀏覽器產生卡片都使用它。瀏覽器入口 `placeCard` 同時掛上圖片載入失敗處理，散策、篩選、分頁及會員收藏沿用相同的圖片說明與備援。
+
 `explore.html`／`food.html` 的卡片、分類、搜尋、行政區與分頁讀公開 API。無 JS 時 HTML 仍有第一頁可讀卡片。`museum.html`、`/places/{slug}.html` 直接含完整正文與 title／description／canonical／OG／Twitter。更新日期依台北時區顯示；DB 保存 UTC。
 
 首頁沿用原型博物館介紹與精選圖片版位，讀取同一景點資料。電影、活動、優惠等首頁區塊尚待後續。新頁保留 frontend 原型 CSS、導覽、footer；新增樣式在 phase3.css。原始 website 保持不動。
