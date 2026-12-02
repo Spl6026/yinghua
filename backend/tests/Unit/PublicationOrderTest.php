@@ -56,6 +56,7 @@ final class PublicationOrderTest extends TestCase
         $clock->method('now')->willReturn(1792886400);
         $current = null;
         $renderer = $this->createStub(ContentRenderer::class);
+        $renderer->method('filesComplete')->willReturn(true);
         $renderer->method('version')->willReturn('fixed-renderer');
         $renderer->method('current')->willReturnCallback(static function () use (&$current): ?array {
             return $current;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -134,5 +134,50 @@ test('週表詳情含午休、跨日、公休及安全備註，卡片保留短�
     assert.match(list, /◷ 每週時段不同，詳見介紹/);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('同版本缺少詳情時重新發布可修復，缺圖詳情和卡片都標示未提供', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'spl-repair-'));
+  try {
+    const data = snapshot('c', [{ ...sample, image: '', imageAlt: '舊圖描述' }]);
+    const render = () => {
+      const result = publish(directory, data);
+      assert.equal(result.status, 0, result.stderr);
+    };
+    render();
+    const detail = join(directory, 'current/places/test-place.html');
+    const old = await realpath(join(directory, 'current'));
+    render();
+    assert.equal(await realpath(join(directory, 'current')), old);
+    await rm(detail);
+    render();
+    assert.notEqual(await realpath(join(directory, 'current')), old);
+    for (const path of [detail, join(directory, 'current/explore.html')])
+      assert.match(await readFile(path, 'utf8'), /aria-label="圖片尚未提供"/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('管線分段剛好切開中文字仍完整發布', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'spl-utf8-'));
+  try {
+    const data = Buffer.from(JSON.stringify(snapshot('d', [sample])));
+    const cut = data.indexOf(Buffer.from(sample.name)) + 1;
+    assert.ok(cut > 0);
+    const child = spawn(process.execPath, [script, dir], { stdio: ['pipe', 'ignore', 'inherit'] });
+    const done = new Promise((resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', resolve);
+    });
+    child.stdin.write(data.subarray(0, cut));
+    await new Promise(resolve => setTimeout(resolve, 250));
+    child.stdin.end(data.subarray(cut));
+    assert.equal(await done, 0);
+    const saved = JSON.parse(await readFile(join(dir, 'current/.snapshot.json'), 'utf8'));
+    assert.equal(saved.items[0].name, sample.name);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

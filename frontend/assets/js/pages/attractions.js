@@ -108,7 +108,7 @@ if (typeof document !== 'undefined' && document.body.dataset.managedAttractions)
         grid.replaceChildren();
         status(message, error.message, true);
         const retry = element('button', { type: 'button', className: 'button button-outline' }, '重新讀取');
-        retry.addEventListener('click', () => places.load());
+        retry.addEventListener('click', () => places.load(requestedPage));
         grid.append(retry);
       },
     });

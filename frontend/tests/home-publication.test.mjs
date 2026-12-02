@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -48,7 +49,7 @@ test('首頁 HTML 僅採用同一首頁投影且保留原型區塊', async () =>
   try {
     const result = spawnSync(
       process.execPath,
-      [new URL('../scripts/publish.mjs', import.meta.url).pathname, directory],
+      [fileURLToPath(new URL('../scripts/publish.mjs', import.meta.url)), directory],
       {
         encoding: 'utf8',
         input: JSON.stringify({

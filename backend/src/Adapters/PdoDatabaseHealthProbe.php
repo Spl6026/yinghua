@@ -51,8 +51,8 @@ readonly class PdoDatabaseHealthProbe implements DatabaseHealthProbe
                 $applied[$row['version']] = $row['checksum'];
             }
             foreach ($files as $file) {
-                $checksum = hash_file('sha256', $file);
-                if ($checksum === false || ($applied[basename($file)] ?? null) !== $checksum) {
+                $sql = file_get_contents($file);
+                if ($sql === false || !MigrationChecksum::matches($sql, $applied[basename($file)] ?? '')) {
                     return false;
                 }
             }

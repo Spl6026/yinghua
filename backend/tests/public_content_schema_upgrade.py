@@ -40,6 +40,14 @@ def main():
                 $migrator = new Yinghua\Adapters\SchemaMigrator($db);
                 $statement = "CREATE TEMPORARY TABLE format_probe (id INT)";
                 try {
+                    foreach ([$dir, $dir.'/missing'] as $empty) {
+                        try {
+                            $migrator->migrate($empty);
+                            throw new LogicException('Missing migration directory accepted.');
+                        } catch (RuntimeException $error) {
+                            if (!str_contains($error->getMessage(), 'No SQL migrations')) throw $error;
+                        }
+                    }
                     foreach ([$statement, "SELECT 1;\n-- @statement\n".$statement,
                         "-- @statement\n".$statement."\n-- @statement\n-- empty"] as $invalid) {
                         file_put_contents($file, $invalid);

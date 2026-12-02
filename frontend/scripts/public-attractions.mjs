@@ -1,7 +1,7 @@
 // 城市散策、美食列表與每個景點的詳情頁；沒有標示博物館的景點時，博物館頁顯示更新中。
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { escapeHtml } from '../assets/js/core/content-view.js';
+import { contentImage, escapeHtml } from '../assets/js/core/content-view.js';
 import { openingHoursLines } from '../assets/js/core/opening-hours.js';
 import { contentDetailUrl, contentKind } from '../assets/js/core/content-kinds.js';
 import { placeCardHtml } from '../assets/js/components/content-cards.js';
@@ -17,9 +17,6 @@ const localDate = value =>
     month: '2-digit',
     day: '2-digit',
   }).format(new Date(value));
-const detailImage = item =>
-  `<div class="detail-cover" data-image-url="${escapeHtml(item.image)}" role="img" aria-label="${escapeHtml(item.imageAlt || item.name)}" style="background-image:url(&quot;${escapeHtml(item.image || '/assets/image-placeholder.svg')}&quot;)"></div>`;
-
 export async function publishAttractions(source, snapshot, page) {
   for (const kind of ['explore', 'food']) {
     let html = await readFile(join(source, 'pages', kind + '.html'), 'utf8');
@@ -75,7 +72,7 @@ export async function publishAttractions(source, snapshot, page) {
           `<a class="text-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
       )
       .join('　');
-    const body = `<section class="section-pad detail-page">${detailImage(item)}<div class="detail-body"><p class="eyebrow">CITY STORY / DETAIL</p><h1>${escapeHtml(item.name)}</h1>${item.summary ? `<p class="detail-lead">${escapeHtml(item.summary)}</p>` : ''}${item.description
+    const body = `<section class="section-pad detail-page">${contentImage({ ...item, title: item.name }, 'detail-cover')}<div class="detail-body"><p class="eyebrow">CITY STORY / DETAIL</p><h1>${escapeHtml(item.name)}</h1>${item.summary ? `<p class="detail-lead">${escapeHtml(item.summary)}</p>` : ''}${item.description
       .split(/\n\s*\n/)
       .filter(text => text.trim())
       .map(text => `<p>${escapeHtml(text).replaceAll('\n', '<br>')}</p>`)

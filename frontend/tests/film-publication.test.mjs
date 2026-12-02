@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -51,7 +52,7 @@ test('台北週期跨年、半開區間與同電影多場排序', () => {
 test('真正產生首頁、片單及詳情：無 JS 可讀、安全編碼、下架不沿用舊頁', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'spl-film-'));
   const publish = (generation, films) =>
-    spawnSync(process.execPath, [script.pathname, directory], {
+    spawnSync(process.execPath, [fileURLToPath(script), directory], {
       encoding: 'utf8',
       input: JSON.stringify({
         origin: 'https://example.test',
@@ -135,7 +136,7 @@ test('片單館舍資訊與詳情同版更新，缺館舍不顯示舊地址或�
     updatedAt: '2026-12-28T00:00:00+00:00',
   };
   const publish = (generation, items) =>
-    spawnSync(process.execPath, [script.pathname, directory], {
+    spawnSync(process.execPath, [fileURLToPath(script), directory], {
       encoding: 'utf8',
       input: JSON.stringify({
         origin: 'https://example.test',

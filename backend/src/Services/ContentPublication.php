@@ -92,7 +92,16 @@ class ContentPublication
 
     public function ready(): bool
     {
-        return ($this->renderer->current()['generation'] ?? null) === $this->generation($this->projection());
+        return $this->renderer->filesComplete() && ($this->renderer->current()['generation'] ?? null) === $this->generation($this->projection());
+    }
+
+    /** @return array<string,mixed> */
+    public function inspectPublished(): array
+    {
+        if (!$this->renderer->filesComplete()) {
+            throw new PublicationPending();
+        }
+        return $this->read();
     }
 
     /** @return array<string,mixed> */

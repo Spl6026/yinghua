@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -55,7 +56,7 @@ test('優惠深頁／獨立詳情與下架使用同一 generation，不重用原
     validity: 'expired',
   };
   const publish = (generation, offers) =>
-    spawnSync(process.execPath, [script.pathname, directory], {
+    spawnSync(process.execPath, [fileURLToPath(script), directory], {
       encoding: 'utf8',
       input: JSON.stringify({
         origin: 'https://example.test',

@@ -129,6 +129,9 @@ async function controllerFixture() {
       events[name] = fn;
     },
   };
+  notice.append = button => {
+    events.retry = button.click;
+  };
   notice.insertAdjacentHTML = () => {};
   const nodes = {
     '#state': { textContent: JSON.stringify({ generation: 'a', type: '', page: 1 }) },
@@ -137,7 +140,15 @@ async function controllerFixture() {
     '.public-content-controls': controls,
     '#public-list-seo': { textContent: JSON.stringify(context()) },
   };
-  const doc = { ...meta, querySelector: selector => nodes[selector] || meta.querySelector(selector) };
+  const doc = {
+    ...meta,
+    createElement: () => ({
+      addEventListener(name, fn) {
+        this[name] = fn;
+      },
+    }),
+    querySelector: selector => nodes[selector] || meta.querySelector(selector),
+  };
   const state = { result: { items: [], total: 0, page: 1, generation: 'a' } };
   const sandbox = {
     document: doc,
@@ -159,7 +170,11 @@ async function controllerFixture() {
     stateSelector: '#state',
     listSelector: '#list',
     filterSelector: '.filter',
-    loadData: async () => state.result,
+    loadData: async target => {
+      state.target = target;
+      if (state.fail) throw new Error('offline');
+      return state.result;
+    },
     renderItems: () => '新列表',
     titleFor: () => '活動｜映畫竹塹',
     typeFromUrl: () => 'city',
@@ -242,4 +257,18 @@ test('優惠第二頁也保留品牌／覆寫，canonical 不改成 localhost', 
   assert.equal(doc.title, '店家專題・第 2 頁');
   assert.equal(doc.values['meta[property="og:description"]:content'], '優惠專題摘要（第 2 頁）');
   assert.equal(doc.values['link[rel=canonical]:href'], 'https://canonical.example.test/offers.html?page=2');
+});
+
+test('分類失敗回復已顯示的選項，重試仍載入原本想切換的分類', async () => {
+  const f = await controllerFixture();
+  f.state.fail = true;
+  f.select.value = 'event';
+  f.events.change();
+  await f.settle();
+  assert.equal(f.select.value, '');
+  assert.equal(f.list.innerHTML, '原始列表');
+  f.state.fail = false;
+  await f.events.retry();
+  assert.equal(f.state.target.type, 'event');
+  assert.equal(f.select.value, 'event');
 });

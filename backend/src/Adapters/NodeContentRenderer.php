@@ -138,6 +138,32 @@ class NodeContentRenderer implements ContentRenderer
         }
     }
 
+    /** 只在巡檢與排程時檢查產物，避免每個公開 API 請求都掃描檔案。 */
+    public function filesComplete(): bool
+    {
+        clearstatcache(true);
+        $root = realpath($this->directory . '/current');
+        if ($root === false || !is_file($root . '/.files.json')) {
+            return false;
+        }
+        $manifest = file_get_contents($root . '/.files.json');
+        $snapshot = is_file($root . '/.snapshot.json') ? file_get_contents($root . '/.snapshot.json') : false;
+        $data = is_string($snapshot) ? json_decode($snapshot, true) : null;
+        if (!is_array($data) || $manifest === false || ($data['filesChecksum'] ?? null) !== hash('sha256', $manifest)) {
+            return false;
+        }
+        $files = json_decode($manifest, true);
+        if (!is_array($files) || !isset($files['index.html'], $files['robots.txt'])) {
+            return false;
+        }
+        foreach ($files as $path => $size) {
+            if (!is_string($path) || !is_int($size) || !is_file($root . '/' . $path) || filesize($root . '/' . $path) !== $size) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** @return array<string,mixed>|null */
     public function current(): ?array
     {
