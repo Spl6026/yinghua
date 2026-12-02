@@ -51,6 +51,7 @@ export function initializePublicList({
       fallbackContentImages();
     } catch (error) {
       if (request !== sequence) return;
+      if (select) select.value = state.type || '';
       notice.textContent = error.message + ' ';
       const retry = document.createElement('button');
       retry.type = 'button';
