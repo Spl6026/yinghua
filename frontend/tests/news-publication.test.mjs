@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -45,7 +46,7 @@ test('生成各分類深頁、canonical、可讀正文與安全 JSON，不回填
     url: '/news/news-' + n + '.html',
   }));
   const publish = (generation, news) =>
-    spawnSync(process.execPath, [script.pathname, directory], {
+    spawnSync(process.execPath, [fileURLToPath(script), directory], {
       encoding: 'utf8',
       input: JSON.stringify({
         origin: 'https://example.test',

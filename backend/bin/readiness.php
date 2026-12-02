@@ -22,7 +22,7 @@ try {
     if ($mode === 'core') {
         echo json_encode($report->toArray(), JSON_THROW_ON_ERROR) . "\n";
     } elseif ($mode === 'public') {
-        $snapshot = (new Composition($config))->publication(Database::connect($config))->read();
+        $snapshot = (new Composition($config))->publication(Database::connect($config))->inspectPublished();
         echo json_encode(['status' => 'ok', 'version' => $report->version,
             'generation' => $snapshot['generation']], JSON_THROW_ON_ERROR) . "\n";
     } else {

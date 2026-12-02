@@ -7,6 +7,8 @@ namespace Yinghua\Contracts;
 /** 產生公開頁面、讀取已發布快照，並以檔案鎖確保同一時間只有一個發布流程。 */
 interface ContentRenderer extends PublishedSnapshot
 {
+    public function filesComplete(): bool;
+
     public function version(): string;
 
     /** @param array<string,mixed> $snapshot */
