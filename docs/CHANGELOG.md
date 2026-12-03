@@ -4,6 +4,10 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-12-03　cPanel 靜態前端與 PHP 發布
+
+新增可上傳的雙目錄部署包。PHP 在後台更新後產生公開內容、SEO 與 sitemap；cPanel Web Server 只公開資產與 PHP 入口。隔離測試驗證 MariaDB 發布、改稿、下架、失敗保留前版及 Apache 讀取公開頁與拒絕私有檔案。正式主機權限、HTTPS、寄信與排程仍待部署驗收。
+
 ## 2026-12-03　cPanel 私有原始碼交付
 
 新增從 Git 提交匯出部署來源的工具及 cPanel 放置說明。封包不含正式憑證、主庫、開發依賴與原始交付範本。主機路由及發布排程仍需在目標環境驗收。

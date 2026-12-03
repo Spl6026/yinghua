@@ -1,0 +1,93 @@
+"""在開發機組裝 cPanel 檔案；只將明確選取的公開資產放進 public_html。"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def build(root, origin, vendor):
+    public = root / 'public_html'
+    private = root / 'yinghua-private'
+    public.mkdir()
+    private.mkdir()
+    frontend = private / 'frontend'
+    for directory in ('src', 'config', 'public', 'database', 'bin'):
+        shutil.copytree(ROOT / 'backend' / directory, private / 'backend' / directory)
+    for filename in ('composer.json', 'composer.lock', 'resources/openapi.json', 'resources/role-templates.json'):
+        destination = private / 'backend' / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / 'backend' / filename, destination)
+    lock = json.loads((private / 'backend/composer.lock').read_text(encoding='utf8'))
+    installed = json.loads((vendor / 'composer/installed.json').read_text(encoding='utf8'))
+    def versions(packages):
+        return {p['name']: (p['version'], p.get('dist', {}).get('reference')) for p in packages}
+    if versions(lock['packages']) != versions(installed['packages']):
+        raise ValueError('vendor 套件與正式 composer.lock 不一致')
+    shutil.copytree(vendor, private / 'backend/vendor')
+    for directory in ('assets', 'templates', 'resources', 'pages', 'scripts'):
+        shutil.copytree(ROOT / 'frontend' / directory, frontend / directory)
+    for kind in ('film', 'news', 'offer'):
+        name = kind + '-detail.html'
+        shutil.copy2(frontend / 'templates' / name, frontend / 'pages' / name)
+    subprocess.run(['node', 'scripts/build.mjs'], cwd=frontend, check=True,
+                   env={**os.environ, 'APP_URL': origin})
+    fixed = private / 'fixed'
+    (frontend / 'dist').rename(fixed)
+    (fixed / 'assets').rename(public / 'assets')
+    catalog = json.loads((frontend / 'resources/seo-pages.json').read_text(encoding='utf8'))
+    shells = [page['path'] for page in catalog if page['protected']]
+    shells += ['/admin/' + page.name for page in (fixed / 'admin').glob('*.html')]
+    (private / 'shells.php').write_text('<?php return ' + repr(sorted(shells)) + ';\n', encoding='utf8')
+    digest = hashlib.sha256()
+    for path in sorted([*fixed.rglob('*.html'), *public.rglob('*'), *(private / 'backend/src').rglob('*.php')]):
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes())
+    (frontend / '.renderer-version').write_text(digest.hexdigest(), encoding='ascii')
+    shutil.rmtree(frontend / 'scripts')
+    for directory in ('pages', 'templates', 'assets'):
+        shutil.rmtree(frontend / directory)
+    for name in ('.htaccess', 'index.php'):
+        shutil.copy2(ROOT / 'deploy/cpanel' / name, public / name)
+    shutil.copy2(ROOT / 'deploy/cpanel/environment.example.php', private)
+    shutil.copy2(ROOT / 'docs/CPANEL.md', private / 'README.md')
+    (private / 'version.txt').write_text(subprocess.check_output(
+        ['git', 'rev-parse', '--short=12', 'HEAD'], cwd=ROOT, text=True).strip(), encoding='ascii')
+    for path in ('storage/media', 'storage/publication'):
+        (private / path).mkdir(parents=True)
+
+
+def main():
+    from urllib.parse import urlsplit
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--origin', default='https://cpanel-build.invalid')
+    parser.add_argument('--vendor', type=Path, required=True)
+    args = parser.parse_args()
+    origin = urlsplit(args.origin)
+    if origin.scheme != 'https' or not origin.hostname or origin.username or origin.password or origin.path not in ('', '/') or origin.query or origin.fragment:
+        parser.error('需要完整的 HTTPS 網站來源')
+    if not (args.vendor / 'autoload.php').is_file():
+        parser.error('請指定與 backend/composer.lock 同版的正式 vendor 目錄')
+    output = ROOT / 'artifacts/cpanel'
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output) as temporary:
+        stage = Path(temporary) / 'upload'
+        stage.mkdir()
+        build(stage, args.origin.rstrip('/'), args.vendor)
+        archive = Path(shutil.make_archive(str(Path(temporary) / 'upload'), 'zip', stage))
+        with zipfile.ZipFile(archive) as contents:
+            if contents.testzip() is not None:
+                raise RuntimeError('封包完整性檢查失敗')
+        destination = output / ('yinghua-cpanel.zip' if origin.hostname == 'cpanel-build.invalid' else 'yinghua-cpanel-' + origin.hostname + '.zip')
+        archive.replace(destination)
+        print(destination)
+
+
+if __name__ == '__main__':
+    main()
