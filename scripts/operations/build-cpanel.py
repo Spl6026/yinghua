@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import tempfile
 
+from cpanel_database import OUTPUT as EMPTY_DATABASE, source_digest
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -68,6 +70,10 @@ def build(root, origin, vendor):
         '# STATIC_HTML_RULE', f'RewriteRule ^(?:{paths})$ - [END]'
     ), encoding='utf8')
     shutil.copy2(ROOT / 'deploy/cpanel/environment.example.php', private)
+    with EMPTY_DATABASE.open(encoding='utf8') as sql:
+        if sql.readline().rstrip() != '-- Source SHA256: ' + source_digest():
+            raise ValueError('資料庫結構已更新，請先執行 python scripts/operations/cpanel_database.py')
+    shutil.copy2(EMPTY_DATABASE, private / 'empty-database.sql')
     shutil.copy2(ROOT / 'docs/CPANEL.md', private / 'README.md')
     (private / 'version.txt').write_text(subprocess.check_output(
         ['git', 'rev-parse', '--short=12', 'HEAD'], cwd=ROOT, text=True).strip(), encoding='ascii')
