@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yinghua\Composition;
 
-use Yinghua\Adapters\NodeContentRenderer;
+use Yinghua\Adapters\FileContentRenderer;
 use Yinghua\Adapters\PdoTransactions;
 use Yinghua\Adapters\PhpMailerAdapter;
 use Yinghua\Adapters\SystemClock;
@@ -100,7 +100,7 @@ final readonly class SharedServices
             $config,
             $this->mailer,
         );
-        $this->policies = new PublishedPolicies($this->generalRecords, new NodeContentRenderer($config), $config);
+        $this->policies = new PublishedPolicies($this->generalRecords, FileContentRenderer::forDeployment($config), $config);
         // 登入狀態除了認證 API，也供 Kernel 判斷身分及媒體預覽權限使用。
         $this->authentication = new Authentication(
             $this->accounts,

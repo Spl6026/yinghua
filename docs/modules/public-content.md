@@ -125,3 +125,5 @@ CLI exit：0 成功／預覽／unchanged，2 驗證失敗，3 衝突，4 saved_p
 發布目錄中的 .files.json 記錄各輸出檔的大小。公開就緒檢查會核對清單與實體檔案，同版缺檔可重跑發布修復。
 
 發布器在版本啟用前將目錄設為 0755，讓 Nginx 工作程序能進入目錄讀取公開頁，寫入權仍屬於發布帳號。
+
+cPanel 由 PhpContentRenderer 將公開快照交給 PhpPublicationViews 與 PhpPublicationPages，產生靜態內容與索引。新版本完整寫入才以 rename 切換 active-version，PHP 請求經公開入口讀取對應版本。兩種部署模式共用 FileContentRenderer 的鎖定及清單檢查。
