@@ -35,3 +35,5 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 ## 開發機重新製作
 
 以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設由正式設定提供網址。每個版本獨立輸出在專案根目錄 releases/，直接上傳兩個目錄。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。
+
+若先前匯入中斷，先在 phpMyAdmin 的「結構」確認資料表數量。只將初始化檔匯入空庫；已有資料表時，先確認來源或改用新建的空庫，不要在原庫重複執行。

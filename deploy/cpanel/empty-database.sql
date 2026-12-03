@@ -36,9 +36,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS protect_root_matrix_insert BEFORE INSERT ON admin_role_permissions FOR EACH ROW
 BEGIN
@@ -57,9 +57,9 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS protect_root_matrix_update BEFORE UPDATE ON admin_role_permissions FOR EACH ROW
 BEGIN
@@ -109,9 +109,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER protect_admin_update BEFORE UPDATE ON admin_users FOR EACH ROW
 BEGIN
@@ -133,9 +133,9 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS protect_admin_delete BEFORE DELETE ON admin_users FOR EACH ROW
 BEGIN
@@ -251,9 +251,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS audit_append_only_update BEFORE UPDATE ON audit_logs FOR EACH ROW
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Audit records are append-only' 
@@ -268,9 +268,9 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS audit_append_only_delete BEFORE DELETE ON audit_logs FOR EACH ROW
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Audit records are append-only' 
@@ -1024,10 +1024,10 @@ CREATE TABLE `roles` (
 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 INSERT INTO `roles` VALUES
-('content-editor','內容管理員','內容管理員起始權限範本',1,'2026-12-03 09:38:31'),
-('news-editor','映演與消息編輯','映演與消息編輯起始權限範本',1,'2026-12-03 09:38:31'),
-('root','系統管理員','系統管理員起始權限範本',1,'2026-12-03 09:38:31'),
-('viewer','唯讀檢視者','唯讀檢視者起始權限範本',1,'2026-12-03 09:38:32');
+('content-editor','內容管理員','內容管理員起始權限範本',1,'2026-12-03 10:30:11'),
+('news-editor','映演與消息編輯','映演與消息編輯起始權限範本',1,'2026-12-03 10:30:11'),
+('root','系統管理員','系統管理員起始權限範本',1,'2026-12-03 10:30:10'),
+('viewer','唯讀檢視者','唯讀檢視者起始權限範本',1,'2026-12-03 10:30:11');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -1035,9 +1035,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS protect_root_role_update BEFORE UPDATE ON roles FOR EACH ROW
 BEGIN
@@ -1056,9 +1056,9 @@ DELIMITER ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=CURRENT_USER*/ /*!50003 TRIGGER IF NOT EXISTS protect_system_role BEFORE DELETE ON roles FOR EACH ROW
 BEGIN
@@ -1129,29 +1129,29 @@ CREATE TABLE `schema_migrations` (
 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 INSERT INTO `schema_migrations` VALUES
-('001_identity.sql','091298a098555cd4241ac530a3bbd88448dce2bcce738e06dc85315dc91d00c9',21,'2026-12-03 09:38:30'),
-('002_admin_preview.sql','6edb9897f309bfeb6f582e1bb1a42f163df4cd5db17769242a87d2a39d92f3ea',2,'2026-12-03 09:38:30'),
-('002_attractions.sql','54d7658fb7fe02f44ec27ab19ed1821dbe0e5ee6ec76f6be5d8236b614950ceb',7,'2026-12-03 09:38:30'),
-('003_attraction_review.sql','854766c9520509fca509f77816346ced4ee74586448976ba0ab7e2bd081d4255',2,'2026-12-03 09:38:30'),
-('004_opening_hours.sql','9541c2ba718149487e8459cc02c4fd188e930038282ab8f755706c2da161462c',1,'2026-12-03 09:38:30'),
-('005_admin_account_specification.sql','6f810bac6a6a9724ac9f9b8eb3307b9efa82558ed548b06580ded6bf7ba73ad2',2,'2026-12-03 09:38:30'),
-('006_attraction_specification.sql','5e7b9bf196a8bf6a5da06017738fa18d3cabc48a11e3c8a88c498c794677cf8e',2,'2026-12-03 09:38:31'),
-('007_approved_authentication_policy.sql','d6f84aa02b3e9c73dfa40f12f6b2e13d2beb8f93a3c0a443e6623d4c24255630',2,'2026-12-03 09:38:31'),
-('008_root_identity_bytes.sql','55d7d6c73d050399f3cd6207b8b5d7e7a788942ba475af9ead49d1fd6e0a8022',1,'2026-12-03 09:38:31'),
-('009_attraction_phone.sql','7f8f8cd7f8d4ff5bafb95aa8a96ff5574f986a8212d3b5deaf9cd8b1f3ce5e98',1,'2026-12-03 09:38:31'),
-('010_films_and_screenings.sql','4d6a82cd74e4bef089c853c26dc394e3890accf3f7718be34cc0d0c397b9edf7',2,'2026-12-03 09:38:31'),
-('011_film_aliases.sql','3566ce544258aa06e191ac1b0c3622a6f681429d6f8563c710470f4174df0756',1,'2026-12-03 09:38:31'),
-('012_merchants_profile.sql','427191420e6705b3998a6e104c181c073bd12f8ccb4afaacffddd24533fceb25',4,'2026-12-03 09:38:31'),
-('013_news_posts.sql','2452cf686a1431768cc5c3d83918011773b5888f734eedf1b6c2deccf8fc6d91',2,'2026-12-03 09:38:31'),
-('014_offers.sql','dd478f6ed445ddfc87c1bfed34835ddfd340d1970f5b5c4fec008edd54955406',2,'2026-12-03 09:38:31'),
-('015_member_favorites.sql','f068e879df03d177aad2b1bcadc63416dc26d8c9ca71561ae39add06f2407d0a',1,'2026-12-03 09:38:31'),
-('016_member_itineraries.sql','b49c8657ed3dc97de9a268de31e2d80a1a6c5ef88aec030d14c3f79b22bf9c10',2,'2026-12-03 09:38:31'),
-('017_site_seo.sql','e1c008fa8928b46fdb38c5545ae02a37e981b0b57ff4ff4ca9f70b2b0f22f291',2,'2026-12-03 09:38:31'),
-('018_recommended_routes.sql','d4e7f8576f72dcd2058481412ff05660dbfda5662601132743ba48eef90ce90e',4,'2026-12-03 09:38:31'),
-('019_public_search.sql','eb71efd4ed1021bc74f46c190ae738e331c7e5f6dc858c8c501fb4ba8ad9d754',1,'2026-12-03 09:38:31'),
-('021_prototype_ids.sql','35f60028b0a27dcdddf4a6dc53ed165b8f8c753e640f82a8a209ca252584f1a8',8,'2026-12-03 09:38:31'),
-('022_museum_demo_photo_description.sql','4710daf4d35dca9994488c5e99d69f61f64928dc6692c30a6c3d2c2e6a23bf76',1,'2026-12-03 09:38:31'),
-('023_demo_photo_descriptions.sql','2fe24d827835034018406f375367a45b8933ae10f8ed9045d55305805bcf7ff5',16,'2026-12-03 09:38:31');
+('001_identity.sql','091298a098555cd4241ac530a3bbd88448dce2bcce738e06dc85315dc91d00c9',21,'2026-12-03 10:30:09'),
+('002_admin_preview.sql','6edb9897f309bfeb6f582e1bb1a42f163df4cd5db17769242a87d2a39d92f3ea',2,'2026-12-03 10:30:09'),
+('002_attractions.sql','54d7658fb7fe02f44ec27ab19ed1821dbe0e5ee6ec76f6be5d8236b614950ceb',7,'2026-12-03 10:30:10'),
+('003_attraction_review.sql','854766c9520509fca509f77816346ced4ee74586448976ba0ab7e2bd081d4255',2,'2026-12-03 10:30:10'),
+('004_opening_hours.sql','9541c2ba718149487e8459cc02c4fd188e930038282ab8f755706c2da161462c',1,'2026-12-03 10:30:10'),
+('005_admin_account_specification.sql','6f810bac6a6a9724ac9f9b8eb3307b9efa82558ed548b06580ded6bf7ba73ad2',2,'2026-12-03 10:30:10'),
+('006_attraction_specification.sql','5e7b9bf196a8bf6a5da06017738fa18d3cabc48a11e3c8a88c498c794677cf8e',2,'2026-12-03 10:30:10'),
+('007_approved_authentication_policy.sql','d6f84aa02b3e9c73dfa40f12f6b2e13d2beb8f93a3c0a443e6623d4c24255630',2,'2026-12-03 10:30:10'),
+('008_root_identity_bytes.sql','55d7d6c73d050399f3cd6207b8b5d7e7a788942ba475af9ead49d1fd6e0a8022',1,'2026-12-03 10:30:10'),
+('009_attraction_phone.sql','7f8f8cd7f8d4ff5bafb95aa8a96ff5574f986a8212d3b5deaf9cd8b1f3ce5e98',1,'2026-12-03 10:30:10'),
+('010_films_and_screenings.sql','4d6a82cd74e4bef089c853c26dc394e3890accf3f7718be34cc0d0c397b9edf7',2,'2026-12-03 10:30:10'),
+('011_film_aliases.sql','3566ce544258aa06e191ac1b0c3622a6f681429d6f8563c710470f4174df0756',1,'2026-12-03 10:30:10'),
+('012_merchants_profile.sql','427191420e6705b3998a6e104c181c073bd12f8ccb4afaacffddd24533fceb25',4,'2026-12-03 10:30:10'),
+('013_news_posts.sql','2452cf686a1431768cc5c3d83918011773b5888f734eedf1b6c2deccf8fc6d91',2,'2026-12-03 10:30:10'),
+('014_offers.sql','dd478f6ed445ddfc87c1bfed34835ddfd340d1970f5b5c4fec008edd54955406',2,'2026-12-03 10:30:10'),
+('015_member_favorites.sql','f068e879df03d177aad2b1bcadc63416dc26d8c9ca71561ae39add06f2407d0a',1,'2026-12-03 10:30:10'),
+('016_member_itineraries.sql','b49c8657ed3dc97de9a268de31e2d80a1a6c5ef88aec030d14c3f79b22bf9c10',2,'2026-12-03 10:30:10'),
+('017_site_seo.sql','e1c008fa8928b46fdb38c5545ae02a37e981b0b57ff4ff4ca9f70b2b0f22f291',2,'2026-12-03 10:30:10'),
+('018_recommended_routes.sql','d4e7f8576f72dcd2058481412ff05660dbfda5662601132743ba48eef90ce90e',4,'2026-12-03 10:30:10'),
+('019_public_search.sql','eb71efd4ed1021bc74f46c190ae738e331c7e5f6dc858c8c501fb4ba8ad9d754',1,'2026-12-03 10:30:10'),
+('021_prototype_ids.sql','35f60028b0a27dcdddf4a6dc53ed165b8f8c753e640f82a8a209ca252584f1a8',8,'2026-12-03 10:30:10'),
+('022_museum_demo_photo_description.sql','4710daf4d35dca9994488c5e99d69f61f64928dc6692c30a6c3d2c2e6a23bf76',1,'2026-12-03 10:30:10'),
+('023_demo_photo_descriptions.sql','2fe24d827835034018406f375367a45b8933ae10f8ed9045d55305805bcf7ff5',16,'2026-12-03 10:30:10');
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
