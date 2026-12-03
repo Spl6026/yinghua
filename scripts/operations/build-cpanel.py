@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -44,6 +45,12 @@ def build(root, origin, vendor):
     shells = [page['path'] for page in catalog if page['protected']]
     shells += ['/admin/' + page.name for page in (fixed / 'admin').glob('*.html')]
     (private / 'shells.php').write_text('<?php return ' + repr(sorted(shells)) + ';\n', encoding='utf8')
+    for route in shells:
+        relative = route.lstrip('/')
+        target = public / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        html = (fixed / relative).read_text(encoding='utf8')
+        target.write_text(html.replace('https://cpanel-build.invalid/', '/'), encoding='utf8')
     digest = hashlib.sha256()
     for path in sorted([*fixed.rglob('*.html'), *public.rglob('*'), *(private / 'backend/src').rglob('*.php')]):
         if path.is_file():
@@ -54,6 +61,12 @@ def build(root, origin, vendor):
         shutil.rmtree(frontend / directory)
     for name in ('.htaccess', 'index.php'):
         shutil.copy2(ROOT / 'deploy/cpanel' / name, public / name)
+    shutil.copytree(ROOT / 'deploy/cpanel/api', public / 'api')
+    rules = public / '.htaccess'
+    paths = '|'.join(re.escape(route.lstrip('/')) for route in sorted(shells))
+    rules.write_text(rules.read_text(encoding='utf8').replace(
+        '# STATIC_HTML_RULE', f'RewriteRule ^(?:{paths})$ - [END]'
+    ), encoding='utf8')
     shutil.copy2(ROOT / 'deploy/cpanel/environment.example.php', private)
     shutil.copy2(ROOT / 'docs/CPANEL.md', private / 'README.md')
     (private / 'version.txt').write_text(subprocess.check_output(

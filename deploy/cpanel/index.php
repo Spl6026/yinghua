@@ -20,10 +20,6 @@ try {
         return;
     }
     unset($_SERVER['HTTP_X_ORIGINAL_URI']);
-    if (str_starts_with($path, '/api/')) {
-        require $private . '/backend/public/index.php';
-        return;
-    }
     if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
         header('Allow: GET, HEAD', true, 405);
         return;

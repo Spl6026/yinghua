@@ -4,6 +4,10 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-12-03　cPanel 固定 HTML 與 API 分開
+
+登入、會員及後台固定頁輸出至 public_html，由 Web Server 直接提供。API 改由 api/index.php 進入，後台可更新的公開文章維持版本發布。
+
 ## 2026-12-03　發布目錄與驗收資料分開
 
 cPanel 建置工具改為直接輸出至專案根目錄 releases/ 下的版本目錄，可直接上傳 public_html 與 yinghua-private。
