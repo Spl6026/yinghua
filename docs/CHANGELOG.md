@@ -4,6 +4,10 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-12-03　空庫匯入的排序規則相容性
+
+觸發器使用 utf8mb4_unicode_ci 建立，匯出時移除舊的 NO_AUTO_CREATE_USER 連線模式。資料表與欄位原有的排序規則保留。
+
 ## 2026-12-03　cPanel 空白資料庫
 
 發行版附上可直接在 phpMyAdmin 匯入的 empty-database.sql。以兩個獨立空庫驗證首次初始化、匯入、遷移與角色播種可重跑。

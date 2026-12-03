@@ -62,6 +62,12 @@ def main():
                    '--skip-add-drop-table', '--skip-add-locks', '--skip-lock-tables',
                    '--skip-disable-keys', '--no-tablespaces', '--default-character-set=utf8mb4', source)
         dump = re.sub(rb'DEFINER=`[^`]+`@`[^`]+`', b'DEFINER=CURRENT_USER', dump)
+        # Trigger 建立時會保存連線設定；匯出主機的預設值不應限制匯入端版本。
+        dump = re.sub(rb'(?im)^(/\*!50003 SET collation_connection\s*= )utf8mb4_uca1400_ai_ci( \*/)',
+                      rb'\g<1>utf8mb4_unicode_ci\2', dump)
+        dump = re.sub(rb"(?m)^(/\*!50003 SET sql_mode\s*= '[A-Z_,]*)\bNO_AUTO_CREATE_USER,", rb'\1', dump)
+        if b'utf8mb4_uca1400_ai_ci' in dump or b'NO_AUTO_CREATE_USER' in dump:
+            raise ValueError('Unexpected host-specific trigger settings')
         dump = b'\n'.join(line for line in dump.splitlines() if b'enable the sandbox mode' not in line) + b'\n'
         if source.encode() in dump or re.search(rb'(?im)^\s*(?:DROP TABLE|CREATE DATABASE|USE )', dump):
             raise ValueError('Unexpected destructive or database-specific statement')
