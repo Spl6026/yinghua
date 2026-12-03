@@ -4,22 +4,12 @@ declare(strict_types=1);
 
 namespace Yinghua\Adapters;
 
-use Closure;
 use RuntimeException;
-use Yinghua\Config;
-use Yinghua\Contracts\ContentRenderer;
 use Yinghua\Support\Json;
 
 /** PHP 只負責把資料交給前端的 Node 發布工具，畫面模板仍留在 frontend。 */
-class NodeContentRenderer implements ContentRenderer
+class NodeContentRenderer extends FileContentRenderer
 {
-    private readonly string $directory;
-
-    public function __construct(private readonly Config $config)
-    {
-        $this->directory = $config->string('PUBLICATION_PATH', '/var/www/publication');
-    }
-
     /** 正式映像建置時預先算好的版本；映像內的原始檔不會再變，不必每次請求重新雜湊。 */
     public const PRECOMPUTED_VERSION_FILE = '.renderer-version';
 
@@ -138,81 +128,4 @@ class NodeContentRenderer implements ContentRenderer
         }
     }
 
-    /** 只在巡檢與排程時檢查產物，避免每個公開 API 請求都掃描檔案。 */
-    public function filesComplete(): bool
-    {
-        clearstatcache(true);
-        $root = realpath($this->directory . '/current');
-        if ($root === false || !is_file($root . '/.files.json')) {
-            return false;
-        }
-        $manifest = file_get_contents($root . '/.files.json');
-        $snapshot = is_file($root . '/.snapshot.json') ? file_get_contents($root . '/.snapshot.json') : false;
-        $data = is_string($snapshot) ? json_decode($snapshot, true) : null;
-        if (!is_array($data) || $manifest === false || ($data['filesChecksum'] ?? null) !== hash('sha256', $manifest)) {
-            return false;
-        }
-        $files = json_decode($manifest, true);
-        if (!is_array($files) || !isset($files['index.html'], $files['robots.txt'])) {
-            return false;
-        }
-        foreach ($files as $path => $size) {
-            if (!is_string($path) || !is_int($size) || !is_file($root . '/' . $path) || filesize($root . '/' . $path) !== $size) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** @return array<string,mixed>|null */
-    public function current(): ?array
-    {
-        // Node 在另一個程序裡原子地切換 symlink，所以這裡要清掉 FPM 的 realpath cache。
-        clearstatcache(true);
-        $path = $this->directory . '/current/.snapshot.json';
-        if (!is_file($path)) {
-            return null;
-        }
-        $data = file_get_contents($path);
-        if ($data === false) {
-            throw new RuntimeException('Cannot read publication.');
-        }
-        $value = json_decode($data, true, 128, JSON_THROW_ON_ERROR);
-        if (!is_array($value)) {
-            throw new RuntimeException('Invalid publication.');
-        }
-        $result = [];
-        foreach ($value as $key => $entry) {
-            if (is_string($key)) {
-                $result[$key] = $entry;
-            }
-        }
-
-        return $result;
-    }
-
-    /** @template T
-     * @param Closure():T $callback
-     * @return T
-     */
-    public function exclusive(Closure $callback): mixed
-    {
-        $lock = fopen($this->directory . '/.publish.lock', 'c');
-        if ($lock === false) {
-            throw new RuntimeException('Cannot acquire publication lock.');
-        }
-        try {
-            $deadline = microtime(true) + 5;
-            do {
-                if (flock($lock, LOCK_EX | LOCK_NB)) {
-                    return $callback();
-                }
-                usleep(20000);
-            } while (microtime(true) < $deadline);
-            throw new RuntimeException('Publication is busy.');
-        } finally {
-            flock($lock, LOCK_UN);
-            fclose($lock);
-        }
-    }
 }

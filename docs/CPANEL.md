@@ -1,0 +1,35 @@
+# cPanel 共用主機部署
+
+上傳包有兩個同層目錄。將 public_html 的內容放進網域的文件根目錄（含隱藏檔 .htaccess），將 yinghua-private 放在文件根目錄旁邊。ZIP 留在公開目錄外。請先用測試子網域與空的文件根目錄驗收。既有站台切換前請備份檔案與資料庫。
+
+## 主機條件
+
+PHP 8.5（網頁與 CLI 使用同版）、DOM HTML5、mbstring、gd、pdo_mysql、MariaDB 相容的資料表／trigger 權限。Apache 或相容 Web Server 須允許 .htaccess、RewriteRule、Header、Options。PHP 需可使用 同目錄 rename 和 flock，主機須提供 PHP CLI 排程。確認 HTTPS 已啟用。Node 和 Docker 只用於開發，不用上傳。
+
+## 初次設定
+
+1. 以 cPanel 建立資料庫及限定該庫的帳號，保留主機指定的帳號前綴。複製私有目錄中的 environment.example.php 為 environment.php。填妥正式 HTTPS origin、資料庫、SMTP 和需要的 Google Places 設定。APP_KEY 使用至少 32 個隨機字元，升級時沿用。限制設定檔只讓帳號與其 PHP 程序讀取。
+2. 確認 PHP 可寫入 yinghua-private/storage/media 和 storage/publication。請保留這兩個目錄及 environment.php，升級時不可用空目錄覆蓋。
+3. 在 cPanel Terminal 切換至 yinghua-private，以下 php 必須是該站 PHP 8.5 CLI（絕對路徑請查主機商）。若帳號只能上傳，由主機管理人員執行一次性命令。
+
+```sh
+php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php db:migrate
+php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php db:seed
+php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php admin:init
+php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php content:publish
+php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
+```
+
+固定管理員初始化時依終端提示輸入 Email、密碼並再次確認。用自己的資料庫初次發布，封包沒有會員、編輯內容或正式帳密。
+
+4. 用 cPanel Cron Jobs 定期執行以下命令，將路徑換成主機實際位置。編輯後會立即嘗試發布。預約上下架隨排程生效；若方案只能每分鐘執行，可能延後約一個排程週期，請在上線前確認可接受的時間。
+
+```sh
+/path/to/php -d auto_prepend_file=/home/ACCOUNT/yinghua-private/environment.php /home/ACCOUNT/yinghua-private/backend/bin/console.php content:tick
+```
+
+5. 以正式設定核對首頁、登入、後台新增與下架、媒體預覽、典藏網址轉址、站內搜尋、發信和 sitemap。草稿圖片與私有資料夾應無法透過公開網址取得。初次上線的正式外部服務仍需業主端驗收。
+
+## 開發機重新製作
+
+以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設包由正式設定提供網址。輸出在 artifacts/cpanel/。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。

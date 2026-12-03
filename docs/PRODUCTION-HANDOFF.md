@@ -32,8 +32,6 @@ Docker對應完整命令見[P0維運手冊](P0-OPERATIONS.md)，既有server須�
 
 資料庫logical dump含個資與密碼雜湊；備份需ACL、加密與異地保存。checksum只檢毀損，不能驗來源真實性。回退會從目前DB重新發布；schema不相容時應拒絕，不自動down migration。復原後撤銷session／重設token／驗證碼，要求重新登入。
 
-## cPanel 原始碼交付
+## cPanel 部署
 
-在本機執行 `python scripts/operations/package-cpanel.py`，會將目前 Git 提交中的部署來源打包至 `artifacts/cpanel/`。請將 ZIP 上傳並解壓在帳號家目錄的私有位置，例如 `~/releases/`；ZIP 與整個 yinghua-private 目錄都不可放進 public_html。套件含 API、資料庫遷移、前端原始碼與環境設定範本，套件依賴由鎖定檔安裝。正式環境值與既有媒體、資料庫另行配置。
-
-主機商需先確認可用的 PHP／Node、PHP 呼叫 Node、符號連結及背景發布排程。以封包內 backend 為工作目錄執行 `composer install --no-dev --optimize-autoloader`，設定正式 APP_URL 等環境值後在 frontend 執行 `node scripts/build.mjs`。固定頁輸出於 frontend/dist。由主機商依上方首次部署流程設定公開文件根目錄、API、媒體、發布檢查與動態分頁路由。封包內 docker/nginx/default.conf 供對照行為；使用 Apache 或 LiteSpeed 的帳號須另配置並驗證等價路由。主機尚未確認前請保留現有站點。
+共用主機使用獨立的 PHP 發布器與已建置前端，正式站不需 Node 或 Docker。打包、目錄結構、主機條件及初始化請見 [cPanel 部署指南](CPANEL.md)。

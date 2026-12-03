@@ -11,7 +11,7 @@ use Yinghua\Adapters\GoogleOpeningHours;
 use Yinghua\Adapters\GooglePlaceMapper;
 use Yinghua\Adapters\HtmlPurifierSanitizer;
 use Yinghua\Adapters\LocalImageStorage;
-use Yinghua\Adapters\NodeContentRenderer;
+use Yinghua\Adapters\FileContentRenderer;
 use Yinghua\Adapters\PdoDatabaseHealthProbe;
 use Yinghua\Adapters\PdoTransactions;
 use Yinghua\Adapters\PublicContentCommands;
@@ -397,7 +397,7 @@ readonly class Composition
 
         return new ContentPublication(
             new PublicationRepository($database),
-            new NodeContentRenderer($this->config),
+            FileContentRenderer::forDeployment($this->config),
             new SearchRepository($database, $transactions),
             new PublicationSnapshotBuilder(
                 $this->config,
