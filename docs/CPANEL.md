@@ -12,11 +12,11 @@ PHP 8.5（網頁與 CLI 使用同版）、DOM HTML5、mbstring、gd、pdo_mysql�
 
 1. 以 cPanel 建立資料庫及限定該庫的帳號，保留主機指定的帳號前綴。複製私有目錄中的 environment.example.php 為 environment.php。填妥正式 HTTPS origin、資料庫、SMTP 和需要的 Google Places 設定。APP_KEY 使用至少 32 個隨機字元，升級時沿用。限制設定檔只讓帳號與其 PHP 程序讀取。
 2. 確認 PHP 可寫入 yinghua-private/storage/media 和 storage/publication。請保留這兩個目錄及 environment.php，升級時不可用空目錄覆蓋。
-3. 在 cPanel Terminal 切換至 yinghua-private，以下 php 必須是該站 PHP 8.5 CLI（絕對路徑請查主機商）。若帳號只能上傳，由主機管理人員執行一次性命令。
+3. 初次安裝請在 phpMyAdmin 左側選取剛建立的空資料庫，按「匯入」，選擇發行目錄中的 `yinghua-private/empty-database.sql`，使用 UTF-8 執行。此檔只供空庫初始化，已有資料的版本升級請執行 db:migrate。匯入完成後，資料表和基礎權限已建立。
+
+   在 cPanel Terminal 切換至 yinghua-private，以下 php 必須是該站 PHP 8.5 CLI（絕對路徑請查主機商）。若帳號只能上傳，由主機管理人員執行一次性命令。
 
 ```sh
-php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php db:migrate
-php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php db:seed
 php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php admin:init
 php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php content:publish
 php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
