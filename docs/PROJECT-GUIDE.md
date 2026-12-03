@@ -159,6 +159,6 @@ PR 會由 GitHub Actions（`.github/workflows/checks.yml`）自動執行不需�
 
 固定頁建置失敗時會保留既有頁面。若安裝與還原均失敗，請依錯誤訊息找到備份並核對 dist，完成還原後才移除 .frontend-install-lock。固定頁逐檔切換，正式部署若需整站同步切換，應以獨立版本目錄部署。
 
-## cPanel 上傳包
+## cPanel 發布目錄
 
 開發機透過 scripts/operations/build-cpanel.py 預先建置前端，打包正式 PHP 依賴。主機使用 public_html 與同層的 yinghua-private，透過 PUBLICATION_ENGINE=php 選擇原生 PHP 發布器。命令、私有設定檔與排程見 [cPanel 部署指南](CPANEL.md)。
