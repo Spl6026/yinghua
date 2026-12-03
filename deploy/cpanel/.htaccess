@@ -1,6 +1,14 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 RewriteEngine On
+RewriteRule ^api(?:/|$) api/index.php [END]
+RewriteCond %{QUERY_STRING} ^$
+RewriteCond %{HTTP_COOKIE} !(^|;\s*)spl_member_session=[^;]+
+RewriteRule ^(planner|favorites|change-password)\.html$ /login.html?returnTo=/$1.html [R=302,END]
+# STATIC_HTML_RULE
+<FilesMatch "\.html$">
+    Header always set Cache-Control "no-store"
+</FilesMatch>
 RewriteRule ^index\.php$ - [END]
 RewriteRule ^assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:css|js|svg|png|jpe?g|webp|gif|ico|woff2?|json)$ - [END,NC]
 RewriteRule ^ index.php [END]

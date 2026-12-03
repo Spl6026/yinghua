@@ -2,6 +2,8 @@
 
 專案根目錄的 releases/<版本>/ 是可直接上傳的版本，內含兩個同層目錄。將 public_html 的內容放進網域的文件根目錄（含隱藏檔 .htaccess），將 yinghua-private 放在文件根目錄旁邊。請先用測試子網域與空的文件根目錄驗收。既有站台切換前請備份檔案與資料庫。
 
+固定頁面（例如 login.html、admin/login.html）由 Web Server 直接提供。瀏覽器透過 /api/ 呼叫獨立 PHP 入口。首頁、景點與消息等後台管理內容在發布時產生 HTML，由公開入口讀取當前版本。
+
 ## 主機條件
 
 PHP 8.5（網頁與 CLI 使用同版）、DOM HTML5、mbstring、gd、pdo_mysql、MariaDB 相容的資料表／trigger 權限。Apache 或相容 Web Server 須允許 .htaccess、RewriteRule、Header、Options。PHP 需可使用 同目錄 rename 和 flock，主機須提供 PHP CLI 排程。確認 HTTPS 已啟用。Node 和 Docker 只用於開發，不用上傳。
