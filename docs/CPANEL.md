@@ -1,6 +1,6 @@
 # cPanel 共用主機部署
 
-上傳包有兩個同層目錄。將 public_html 的內容放進網域的文件根目錄（含隱藏檔 .htaccess），將 yinghua-private 放在文件根目錄旁邊。ZIP 留在公開目錄外。請先用測試子網域與空的文件根目錄驗收。既有站台切換前請備份檔案與資料庫。
+專案根目錄的 releases/<版本>/ 是可直接上傳的版本，內含兩個同層目錄。將 public_html 的內容放進網域的文件根目錄（含隱藏檔 .htaccess），將 yinghua-private 放在文件根目錄旁邊。請先用測試子網域與空的文件根目錄驗收。既有站台切換前請備份檔案與資料庫。
 
 ## 主機條件
 
@@ -20,7 +20,7 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/console.php content:
 php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 ```
 
-固定管理員初始化時依終端提示輸入 Email、密碼並再次確認。用自己的資料庫初次發布，封包沒有會員、編輯內容或正式帳密。
+固定管理員初始化時依終端提示輸入 Email、密碼並再次確認。用自己的資料庫初次發布，發布目錄沒有會員、編輯內容或正式帳密。
 
 4. 用 cPanel Cron Jobs 定期執行以下命令，將路徑換成主機實際位置。編輯後會立即嘗試發布。預約上下架隨排程生效；若方案只能每分鐘執行，可能延後約一個排程週期，請在上線前確認可接受的時間。
 
@@ -32,4 +32,4 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 
 ## 開發機重新製作
 
-以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設包由正式設定提供網址。輸出在 artifacts/cpanel/。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。
+以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設由正式設定提供網址。每個版本獨立輸出在專案根目錄 releases/，直接上傳兩個目錄。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。

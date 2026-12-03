@@ -7,7 +7,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -74,18 +73,18 @@ def main():
         parser.error('需要完整的 HTTPS 網站來源')
     if not (args.vendor / 'autoload.php').is_file():
         parser.error('請指定與 backend/composer.lock 同版的正式 vendor 目錄')
-    output = ROOT / 'artifacts/cpanel'
-    output.mkdir(parents=True, exist_ok=True)
+    output = ROOT / 'releases'
+    output.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temporary:
         stage = Path(temporary) / 'upload'
         stage.mkdir()
         build(stage, args.origin.rstrip('/'), args.vendor)
-        archive = Path(shutil.make_archive(str(Path(temporary) / 'upload'), 'zip', stage))
-        with zipfile.ZipFile(archive) as contents:
-            if contents.testzip() is not None:
-                raise RuntimeError('封包完整性檢查失敗')
-        destination = output / ('yinghua-cpanel.zip' if origin.hostname == 'cpanel-build.invalid' else 'yinghua-cpanel-' + origin.hostname + '.zip')
-        archive.replace(destination)
+        version = (stage / 'yinghua-private/version.txt').read_text(encoding='ascii')
+        name = version if origin.hostname == 'cpanel-build.invalid' else f'{version}-{origin.hostname}'
+        destination = output / name
+        if destination.exists():
+            parser.exit(1, f'發布目錄已存在，為保留原始交付內容未覆寫：{destination}\n')
+        stage.rename(destination)
         print(destination)
 
 
