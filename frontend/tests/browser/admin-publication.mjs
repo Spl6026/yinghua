@@ -70,6 +70,17 @@ async function richText() {
       if (await editor.locator('li').count()) await button(label).click();
     }
   }
+  await editor.fill('');
+  await button('段落').click();
+  await page.keyboard.insertText('說明');
+  await editor.press('Enter');
+  await button('項目清單').click();
+  await page.keyboard.insertText('第一項');
+  // 清單不能放在段落裡，否則公開頁會多出空段落。
+  assert.equal(await page.locator('input[name=body]').inputValue(), '<p>說明</p><ul><li>第一項</li></ul>');
+  await editor.press('Control+a');
+  await editor.press('Backspace');
+  if (await editor.locator('li').count()) await button('項目清單').click();
   await editor.fill('竹塹影展');
   await editor.press('Control+a');
   await button('插入連結').click();
