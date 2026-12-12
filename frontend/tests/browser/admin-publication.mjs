@@ -71,6 +71,9 @@ async function richText() {
     }
   }
   await editor.fill('');
+  await page.keyboard.insertText('第一行');
+  assert.equal(await page.locator('input[name=body]').inputValue(), '<p>第一行</p>');
+  await editor.fill('');
   await button('段落').click();
   await page.keyboard.insertText('說明');
   await editor.press('Enter');
