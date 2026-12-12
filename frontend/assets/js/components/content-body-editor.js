@@ -27,6 +27,29 @@ function webAddress(value) {
   }
 }
 
+const blocks = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'BLOCKQUOTE']);
+
+// 瀏覽器編輯時會把清單或段落放進另一個段落，但 HTML 段落不能包含其他區塊，公開頁會因此多出空段落。
+// 將區塊移到外層，前後若有文字則各自保留成段落。
+function separateBlocks(paragraph) {
+  if (![...paragraph.children].some(child => blocks.has(child.tagName))) return paragraph;
+  const result = document.createDocumentFragment();
+  let current = null;
+  for (const child of [...paragraph.childNodes]) {
+    if (blocks.has(child.tagName)) {
+      result.append(child);
+      current = null;
+    } else if (current || child.textContent.trim() || child.nodeName === 'IMG') {
+      if (!current) {
+        current = document.createElement('p');
+        result.append(current);
+      }
+      current.append(child);
+    }
+  }
+  return result;
+}
+
 // 讀回、預覽與儲存共用伺服器允許的標記；編輯器產生的 div 換行要保留成段落。
 function copyBody(source, target) {
   function copy(node) {
@@ -49,7 +72,7 @@ function copyBody(source, target) {
       }
     }
     for (const child of node.childNodes) result.append(copy(child));
-    return result;
+    return tag === 'P' ? separateBlocks(result) : result;
   }
   target.replaceChildren(...Array.from(source.childNodes, copy));
 }
