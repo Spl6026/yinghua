@@ -3,6 +3,7 @@ import { attractionSamplePicker } from '../components/attraction-samples.js';
 import { attractionsApi } from '../api/attractions-api.js';
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { element, status, submitForm, formErrors, flash } from '../core/ui.js';
+import { publicationNotice } from '../core/admin-table.js';
 import { confirmAction } from '../components/dialog.js';
 import { openingHoursEditor } from '../components/opening-hours-editor.js';
 import { applyPlaceCandidate } from '../core/place-candidate.js';
@@ -12,7 +13,10 @@ import {
   adminFormErrors,
   confirmDiscard,
   createFormState,
+  listReturnHref,
   redirectBackLinks,
+  renderPublicationAction,
+  publicationActionReady,
   uploadFormImage,
 } from '../core/admin-form.js';
 
@@ -96,6 +100,7 @@ export async function initializeAttractionForm(identity, page) {
     openingEditor.setDisabled(!available());
     samples.setDisabled(!available());
     placeLink.setDisabled(!available());
+    renderPublicationAction(form);
   }
   function photo(url) {
     preview.src = url || '/assets/image-placeholder.svg';
@@ -107,7 +112,22 @@ export async function initializeAttractionForm(identity, page) {
       preview.src = '/assets/image-placeholder.svg';
     }
   });
-  form.addEventListener('input', () => state.markDirty({ refresh: false }));
+  const lookup = document.querySelector('#google-short-url');
+  lookup.addEventListener('input', () => {
+    formErrors(mapField, { fieldErrors: {} });
+    status(mapMessage, '');
+    document.querySelector('#map-candidates').replaceChildren();
+  });
+  form.addEventListener('input', event => {
+    if (event.target !== lookup) state.markDirty({ refresh: false });
+  });
+  lookup.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    document.querySelector('#parse-place-url').click();
+  });
+  form.elements.status.addEventListener('change', () => renderPublicationAction(form));
+  form.elements.publishAt.addEventListener('input', () => renderPublicationAction(form));
   async function load() {
     if (!id) {
       state.unavailable();
@@ -167,10 +187,10 @@ export async function initializeAttractionForm(identity, page) {
   document.querySelector('#parse-place-url').addEventListener('click', async () => {
     if (!available()) return;
     formErrors(mapField, { fieldErrors: {} });
-    const mapUrl = document.querySelector('#google-short-url').value.trim();
+    const mapUrl = lookup.value.trim();
     if (!mapUrl) {
       const hint = '請先輸入 Google Maps 網址。';
-      status(mapMessage, hint, true);
+      status(mapMessage, '');
       mapErrors({ fieldErrors: { mapUrl: hint } });
       return;
     }
@@ -214,7 +234,8 @@ export async function initializeAttractionForm(identity, page) {
       }
     } catch (error) {
       failure = error;
-      handleAdminError(error, mapMessage);
+      if (error.fieldErrors?.mapUrl) status(mapMessage, '');
+      else handleAdminError(error, mapMessage);
     } finally {
       state.setBusy(false);
       // 先把控制項恢復為可操作再聚焦；API 回傳的原因以純文字關聯到解析欄位。
@@ -226,6 +247,7 @@ export async function initializeAttractionForm(identity, page) {
     await state.run(async () => {
       try {
         status(message, (await attractionsApi.retry()).message);
+        document.querySelector('#retry-place-publication').hidden = true;
       } catch (error) {
         handleAdminError(error, message);
       }
@@ -233,7 +255,7 @@ export async function initializeAttractionForm(identity, page) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!available()) return;
+    if (!available() || !publicationActionReady(form, message)) return;
     if (!placeLink.canSave()) {
       status(message, '請先重新確認或解除 Google 地點關聯。', true);
       linkContainer.focus();
@@ -263,10 +285,10 @@ export async function initializeAttractionForm(identity, page) {
           if (result.publication.status === 'succeeded') {
             state.complete();
             if (hasPermission(identity, 'attractions', 'view')) {
-              flash('景點已儲存，公開頁面已同步。');
-              location.assign('/admin/places.html');
+              flash(publicationNotice('景點', result.attraction));
+              location.assign(listReturnHref('/admin/places.html'));
             } else {
-              status(message, result.publication.message || '景點已儲存。');
+              status(message, publicationNotice('景點', result.attraction));
               document.querySelector('#place-another').hidden = !hasPermission(
                 identity,
                 'attractions',
@@ -277,7 +299,11 @@ export async function initializeAttractionForm(identity, page) {
           } else {
             // 已儲存但公開頁未同步：有編輯權限就能開啟編輯頁，網址換成編輯頁，重新整理才不會回到新增表單。
             if (hasPermission(identity, 'attractions', 'edit'))
-              history.replaceState(null, '', '/admin/place-edit.html?id=' + encodeURIComponent(id));
+              history.replaceState(
+                null,
+                '',
+                listReturnHref('/admin/place-edit.html?id=' + encodeURIComponent(id))
+              );
             status(
               message,
               result.publication.message +

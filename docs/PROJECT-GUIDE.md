@@ -39,6 +39,8 @@
             └─ /api/v1/*：轉給 PHP-FPM (app) → Kernel → Controller → Service → Repository → MariaDB
 ```
 
+後台電影、消息與優惠可儲存草稿、立即發布，或以台北時間排程。內容列表會將篩選及頁碼帶往編輯頁；詳細操作見[內容編輯指南](modules/content-editing.md)。
+
 **公開內容的發布**：後台每次儲存後，PHP 從資料庫組出「公開快照」（`PublicationSnapshotBuilder`），交給 Node 的 `frontend/scripts/publish.mjs` 產生整站 HTML 與 sitemap，寫成一個新的版本目錄後原子切換 `current`；MariaDB 搜尋索引則由 PHP 的 `ContentPublication`／`SearchRepository` 寫入，使用相同發布版本識別。公開 API 與頁面都讀同一個版本。
 
 - 讀取時直接提供最近一次成功發布的版本，不再逐次比對資料庫。
@@ -124,6 +126,7 @@ docker compose restart app app-test publisher
 | --- | --- |
 | PHP 靜態分析、格式、單元測試 | `docker compose exec -T app sh -c 'cd /var/www/app && /var/www/tools/vendor/bin/phpstan analyse && /var/www/tools/vendor/bin/phpunit'` |
 | 前端格式與測試 | `docker compose run --rm --no-deps frontend sh -c 'npm run format:check && npm test'` |
+| 隔離站後台操作 | 啟動 8081 測試站後，在專案根目錄執行 `node frontend/tests/browser/admin-workflows.mjs`。可用 `BROWSER_EXE` 指定瀏覽器執行檔，`CPANEL_PUBLIC_UPDATE` 指定更新目錄的 public_html。只在 yinghua_test 建立臨時帳號與內容，結束後停用帳號、軟刪測試內容並重建測試站公開頁。 |
 | 整合測試（19 組，真 HTTP／MariaDB） | `python3 scripts/validation/delivery.py integration --dependency-path .cache/validation/python --schema-vocabulary .cache/validation/schemaorg-current-https.jsonld` |
 | 舊完整回歸（另加 32 組，包含重設隔離庫 root） | 明確授權後，在整合測試命令加 `--full --allow-test-root-reset`；一般驗收使用上列十九組 |
 | 加上瀏覽器冒煙測試 | 上一行加 `--browser` |

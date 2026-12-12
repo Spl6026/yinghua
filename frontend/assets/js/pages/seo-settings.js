@@ -30,7 +30,8 @@ export async function initializeSeoSettings(identity) {
     generation = 0;
   let defaultInputs = {},
     rows = [],
-    duplicateNote;
+    duplicateNote,
+    updateTargetControls;
   const writable = () => hasPermission(identity, 'settings', 'edit') && !identity.preview?.active;
   unsavedChanges(() => dirty);
   function controls() {
@@ -43,6 +44,7 @@ export async function initializeSeoSettings(identity) {
         (!node.hasAttribute('data-seo-read') && !writable()) ||
         node.dataset.seoProtected === 'true';
     });
+    updateTargetControls?.();
   }
   function targetKey(target) {
     return target.type + ':' + (target.path || target.id);
@@ -191,12 +193,20 @@ export async function initializeSeoSettings(identity) {
     );
     const select = element('select', {
       id: 'seo-content-choice',
+      'data-seo-read': '',
       name: 'content-choice',
       autocomplete: 'off',
       'aria-label': '選擇單筆內容',
     });
+    const note = element('p', { className: 'helper-text', role: 'status' });
+    const add = element('button', { type: 'button', className: 'button button-outline' }, '加入單筆內容覆寫');
+    updateTargetControls = () => {
+      add.disabled = busy || !data || !writable() || !select.value;
+    };
+    select.addEventListener('change', updateTargetControls);
     function choices(targets) {
       select.replaceChildren(element('option', { value: '' }, '選擇景點、電影、消息或優惠'));
+      select.value = '';
       for (const target of targets)
         select.append(
           element(
@@ -206,31 +216,60 @@ export async function initializeSeoSettings(identity) {
           )
         );
     }
-    choices(data.targets);
-    searchButton.addEventListener('click', async () => {
+    let initialTargets = data.targets;
+    function resetSearch() {
+      data.targets = initialTargets;
+      choices(initialTargets);
+      status(note, initialTargets.length ? '' : '目前沒有可選的內容。');
+    }
+    resetSearch();
+    search.input.addEventListener('input', () => {
+      if (!search.input.value.trim()) resetSearch();
+      else {
+        choices([]);
+        status(note, '請按「搜尋內容」更新清單。');
+      }
+      updateTargetControls();
+    });
+    async function searchTargets() {
       if (busy) return;
       busy = true;
       controls();
+      status(note, '搜尋中…');
       try {
-        const result = await seoSettingsApi.read(search.input.value.trim());
+        const query = search.input.value.trim();
+        const result = await seoSettingsApi.read(query);
+        if (!query) initialTargets = result.targets;
         data.targets = result.targets;
         choices(data.targets);
         status(
-          message,
-          result.targetsTruncated ? '結果較多，請縮小關鍵字。' : '已更新內容選項，未改動編輯值。'
+          note,
+          !result.targets.length
+            ? query
+              ? '找不到符合的內容。請更換關鍵字再搜尋。'
+              : '目前沒有可選的內容。'
+            : result.targetsTruncated
+              ? '結果較多，請縮小關鍵字。'
+              : `找到 ${result.targets.length} 筆內容，請選擇要加入的項目。`
         );
       } catch (error) {
-        status(message, error.message, true);
+        choices([]);
+        status(note, error.message, true);
         handleAdminError(error, message);
       } finally {
         busy = false;
         controls();
       }
+    }
+    searchButton.addEventListener('click', searchTargets);
+    search.input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      void searchTargets();
     });
-    const add = element('button', { type: 'button', className: 'button button-outline' }, '加入單筆內容覆寫');
     add.addEventListener('click', () => {
       const target = data.targets.find(target => target.type + ':' + target.id === select.value);
-      if (!target) return;
+      if (!target || busy || !writable()) return;
       addOverride(list, { type: target.type, id: target.id }, {}, target.title, target);
       const row = rows.find(row => targetKey(row.target) === select.value);
       if (row) {
@@ -241,7 +280,7 @@ export async function initializeSeoSettings(identity) {
       previews();
       controls();
     });
-    catalog.grid.append(search.wrapper, searchButton, select, add);
+    catalog.grid.append(search.wrapper, searchButton, select, add, note);
     form.append(catalog.panel);
   }
   function renderActions() {

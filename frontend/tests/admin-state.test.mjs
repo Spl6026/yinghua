@@ -104,6 +104,7 @@ async function fixture(module, identity = {}, creating = false) {
   node('#permission-rows', 'tbody');
   node('#apply-template', 'button');
   node('#permission-title');
+  node('#permission-templates');
   node('#permission-summary');
   node('#root-note');
   node('#toast');

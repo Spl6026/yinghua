@@ -13,7 +13,7 @@ class OperationsOverview
 {
     public function __construct(private readonly OperationsRepository $records, private readonly Authorization $authorization) {}
 
-    /** @return array{counts:array<string,int>,recent:list<array{module:string,title:string,status:string,updatedAt:string}>,auditAvailable:bool} */
+    /** @return array{counts:array<string,int>,recent:list<array{module:string,title:string,status:string,publishAt:string,updatedAt:string}>,auditAvailable:bool} */
     public function read(Account $actor): array
     {
         $fresh = $this->authorization->require($actor, 'dashboard', 'view');

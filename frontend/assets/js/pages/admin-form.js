@@ -1,7 +1,7 @@
 import { adminApi } from '../api/admin-api.js';
 import { element, formErrors, submitForm, status, unsavedChanges, flash } from '../core/ui.js';
 import { handleAdminError, hasPermission } from '../core/session.js';
-import { confirmDiscard, redirectBackLinks } from '../core/admin-form.js';
+import { confirmDiscard, listReturnHref, redirectBackLinks } from '../core/admin-form.js';
 
 export async function initializeAdminForm(identity, page) {
   const form = document.querySelector('#admin-form');
@@ -104,7 +104,7 @@ export async function initializeAdminForm(identity, page) {
           completed = true;
           if (hasPermission(identity, 'admins', 'view')) {
             flash('管理員帳號已儲存。');
-            location.assign('/admin/admins.html');
+            location.assign(listReturnHref('/admin/admins.html'));
           } else {
             status(message, '管理員已儲存。');
             document.querySelector('#admin-another').hidden = !hasPermission(identity, 'admins', 'create');

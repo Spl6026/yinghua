@@ -12,6 +12,16 @@ export function publicationLabel(item, now = Date.now()) {
   return Date.parse(item.publishAt) > now ? '排程發布' : '已發布';
 }
 
+export function publicationNotice(noun, item) {
+  const notices = {
+    草稿: '草稿已儲存，尚未公開。',
+    已下架: '已下架。',
+    排程發布: '已排程，將於設定時間發布。',
+    已發布: '已發布，公開頁面已同步。',
+  };
+  return noun + notices[publicationLabel(item)];
+}
+
 /**
  * 內容列表（景點、電影、消息、優惠、推薦行程）。
  *
@@ -48,6 +58,29 @@ export function adminTable({
   const reload = ids.reload && $(ids.reload);
   const retryButton = retry && $(ids.retry);
   if (retryButton) retryButton.hidden = !can('edit');
+  const fields = [
+    ['q', search],
+    ['status', filters[0]],
+    ['type', filters[1]],
+    ['active', filters[2]],
+  ].filter(([, node]) => node);
+  const initial = new URLSearchParams(location.search);
+  for (const [key, node] of fields) if (initial.has(key)) node.value = initial.get(key);
+  const filtered = () => fields.some(([, node]) => node.value.trim());
+  function updateLinks(page) {
+    const query = new URLSearchParams();
+    for (const [key, node] of fields) if (node.value.trim()) query.set(key, node.value.trim());
+    if (page > 1) query.set('page', page);
+    const suffix = query.size ? '?' + query : '';
+    history.replaceState(history.state, '', location.pathname + suffix);
+    for (const link of [addButton, ...rows.querySelectorAll('a[href]')]) {
+      if (!link) continue;
+      const url = new URL(link.href);
+      for (const key of ['q', 'status', 'type', 'active', 'page']) url.searchParams.delete(key);
+      for (const [key, value] of query) url.searchParams.set(key, value);
+      link.href = url.href;
+    }
+  }
 
   const list = createPagedList({
     fetchPage,
@@ -57,14 +90,34 @@ export function adminTable({
       rows.replaceChildren(...result.items.map(row));
       if (!result.items.length) {
         const empty = element('tr');
-        empty.append(element('td', { colspan: String(colspan) }, `目前沒有符合條件的${noun}。`));
+        const cell = element('td', { colspan: String(colspan) });
+        if (filtered()) {
+          const clear = element('button', { type: 'button', className: 'table-actions' }, '清除篩選');
+          clear.addEventListener('click', () => {
+            for (const [, node] of fields) node.value = '';
+            search.focus();
+            void list.reset();
+          });
+          cell.append(`目前沒有符合條件的${noun}。 `, clear);
+        } else {
+          cell.append(`尚未建立${noun}。 `);
+          if (addButton && !addButton.hidden)
+            cell.append(
+              element('a', { href: addButton.href, className: 'table-actions' }, addButton.textContent)
+            );
+        }
+        empty.append(cell);
         rows.append(empty);
       }
+      pageLabel.closest('nav').hidden = !state.total;
+      updateLinks(state.page);
       pageLabel.textContent = `第 ${state.page} 頁，共 ${state.total} 筆`;
       status(message, `已載入 ${result.items.length} 筆${noun}。`);
       onRendered(result, state);
     },
   });
+  const page = Number(initial.get('page'));
+  if (Number.isSafeInteger(page) && page > 1) list.state.page = page;
 
   function controls() {
     const { busy } = list.state;
@@ -131,9 +184,15 @@ export function adminTable({
   let timer;
   search?.addEventListener('input', () => {
     clearTimeout(timer);
+    updateLinks(1);
     timer = setTimeout(() => void list.reset(), 250);
   });
-  for (const node of filters.filter(Boolean)) node.addEventListener('change', () => void list.reset());
+  for (const node of filters.filter(Boolean))
+    node.addEventListener('change', () => {
+      clearTimeout(timer);
+      updateLinks(1);
+      void list.reset();
+    });
   previous.addEventListener('click', () => void list.goTo(list.state.page - 1));
   next.addEventListener('click', () => void list.goTo(list.state.page + 1));
   reload?.addEventListener('click', () => void list.load());
@@ -143,8 +202,12 @@ export function adminTable({
     controls();
     status(message, '正在更新公開頁面…');
     try {
-      status(message, (await retry()).message);
+      const result = await retry();
+      const failed = result.publication.status !== 'succeeded';
+      status(message, result.message, failed);
+      retryButton.textContent = failed ? '重試公開頁面同步' : '重新同步公開頁面';
     } catch (error) {
+      retryButton.textContent = '重試公開頁面同步';
       handleAdminError(error, message);
     } finally {
       list.state.busy = false;

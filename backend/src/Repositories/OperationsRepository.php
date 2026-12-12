@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yinghua\Repositories;
 
+use Yinghua\Support\UtcDateTime;
+
 /** SQL 的表名／欄名只來自固定對照表；各模組都要先經 Service 授權才會查詢。 */
 class OperationsRepository
 {
@@ -25,7 +27,7 @@ class OperationsRepository
         ) ?? []))->integer('total');
     }
 
-    /** @return list<array{module:string,title:string,status:string,updatedAt:string}> */
+    /** @return list<array{module:string,title:string,status:string,publishAt:string,updatedAt:string}> */
     public function recent(string $module): array
     {
         if ($module === 'members') {
@@ -34,13 +36,14 @@ class OperationsRepository
         [$table, $title] = self::SOURCES[$module];
         $items = [];
         foreach ($this->database->rows(
-            'SELECT ' . $title . ' AS title,status,updated_at FROM ' . $table . ' WHERE deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 5',
+            'SELECT ' . $title . ' AS title,status,publish_at,updated_at FROM ' . $table . ' WHERE deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 5',
         ) as $values) {
             $row = new Row($values);
             $items[] = [
                 'module' => $module,
                 'title' => $row->string('title'),
                 'status' => $row->string('status'),
+                'publishAt' => UtcDateTime::iso($row->string('publish_at')),
                 'updatedAt' => $row->string('updated_at'),
             ];
         }

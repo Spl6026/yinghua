@@ -2,7 +2,13 @@ import { recommendedRoutesApi as service } from '../api/recommended-routes-api.j
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { element, status, formErrors, submitForm, flash } from '../core/ui.js';
 import { confirmAction } from '../components/dialog.js';
-import { adminFormErrors, confirmDiscard, createFormState, redirectBackLinks } from '../core/admin-form.js';
+import {
+  adminFormErrors,
+  confirmDiscard,
+  createFormState,
+  listReturnHref,
+  redirectBackLinks,
+} from '../core/admin-form.js';
 
 // 陣列順序就是站點順序；排序按鈕同時支援滑鼠與鍵盤，不需要拖曳。
 export async function initializeRouteForm(identity, page) {
@@ -13,6 +19,7 @@ export async function initializeRouteForm(identity, page) {
     query = document.querySelector('#route-place-query');
   const previous = document.querySelector('#route-place-previous'),
     next = document.querySelector('#route-place-next');
+  const pager = document.querySelector('nav[aria-label="候選景點分頁"]');
   const search = document.querySelector('#route-place-search'),
     reload = document.querySelector('#route-reload');
   const creating = page === 'route-add';
@@ -38,7 +45,8 @@ export async function initializeRouteForm(identity, page) {
     search.disabled = !available() || candidateBusy;
     reload.disabled = state.busy;
     for (const button of choices.querySelectorAll('button'))
-      button.disabled = !available() || stops.some(stop => stop.attractionId === button.dataset.id);
+      button.disabled =
+        candidateBusy || !available() || stops.some(stop => stop.attractionId === button.dataset.id);
     selected.querySelectorAll('[data-move]').forEach(button => {
       const index = Number(button.dataset.index);
       button.disabled =
@@ -122,6 +130,7 @@ export async function initializeRouteForm(identity, page) {
       const result = await service.candidates(query.value, candidatePage);
       if (request !== candidateRequest) return;
       hasNext = result.hasNext;
+      pager.hidden = candidatePage === 1 && !hasNext;
       choices.replaceChildren();
       for (const place of result.items) {
         const button = element(
@@ -145,10 +154,45 @@ export async function initializeRouteForm(identity, page) {
         });
         choices.append(button);
       }
-      if (!result.items.length) choices.append(element('p', {}, '沒有可加入的已發布景點。'));
+      if (!result.items.length) {
+        const hint = element(
+          'p',
+          {},
+          query.value.trim() ? '沒有符合搜尋條件的已發布景點。' : '沒有可加入的已發布景點。'
+        );
+        choices.append(hint);
+        if (
+          hasPermission(identity, 'attractions', 'view') ||
+          hasPermission(identity, 'attractions', 'create')
+        ) {
+          const path = hasPermission(identity, 'attractions', 'view') ? 'places' : 'place-add';
+          const link = element(
+            'a',
+            {
+              href: '/admin/' + path + '.html',
+              target: '_blank',
+              rel: 'noopener',
+              className: 'button button-outline',
+            },
+            '前往景點管理（另開分頁）'
+          );
+          choices.append(
+            link,
+            element(
+              'p',
+              { className: 'helper-text' },
+              '發布景點後回到本頁，按「搜尋景點」更新清單。已填的行程會保留。'
+            )
+          );
+        }
+      }
       document.querySelector('#route-place-page').textContent = `景點第 ${candidatePage} 頁`;
     } catch (error) {
-      if (request === candidateRequest) handleAdminError(error, message);
+      if (request === candidateRequest) {
+        choices.replaceChildren();
+        pager.hidden = true;
+        handleAdminError(error, message);
+      }
     } finally {
       if (request === candidateRequest) {
         candidateBusy = false;
@@ -176,8 +220,11 @@ export async function initializeRouteForm(identity, page) {
       }
     );
   }
-  form.addEventListener('input', () => state.markDirty({ refresh: false }));
-  form.addEventListener('change', () => state.markDirty({ refresh: false }));
+  function trackEdit(event) {
+    if (event.target !== query) state.markDirty({ refresh: false });
+  }
+  form.addEventListener('input', trackEdit);
+  form.addEventListener('change', trackEdit);
   cancel.addEventListener('click', async event => {
     if (!state.dirty) return;
     event.preventDefault();
@@ -203,7 +250,7 @@ export async function initializeRouteForm(identity, page) {
     void candidates();
   });
   query.addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
       candidatePage = 1;
       void candidates();
@@ -250,7 +297,7 @@ export async function initializeRouteForm(identity, page) {
           status(message, result.publication.message, result.publication.status !== 'succeeded');
           if (result.publication.status === 'succeeded' && hasPermission(identity, 'routes', 'view')) {
             flash('推薦行程已儲存，公開頁面已同步。');
-            location.assign('/admin/routes.html');
+            location.assign(listReturnHref('/admin/routes.html'));
           }
         },
         { statusNode: message, canSubmit: () => available(), onError: adminFormErrors(message) }

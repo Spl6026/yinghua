@@ -70,6 +70,8 @@ export async function initializePermissions(identity) {
   }
   function updateControls() {
     const readOnly = loading || saving || !canEdit;
+    document.querySelector('#permission-templates').hidden = !canEdit;
+    template.disabled = readOnly;
     inputs.forEach(input => {
       input.disabled = readOnly;
     });
@@ -118,6 +120,7 @@ export async function initializePermissions(identity) {
     await load();
   });
   document.querySelector('#apply-template').addEventListener('click', () => {
+    if (!canEdit || loading || saving) return;
     populate(roles.find(role => role.id === template.value).permissions);
     dirty = true;
   });

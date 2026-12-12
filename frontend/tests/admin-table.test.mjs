@@ -8,7 +8,7 @@ const harness = { confirm: async () => true, list: async () => ({ items: [], tot
 const service = {
   list: query => harness.list(query),
   delete: (id, version) => harness.remove(id, version),
-  retry: async () => ({ message: '已重新發布。' }),
+  retry: () => harness.retry(),
 };
 const stubs = {
   'components/dialog.js': { confirmAction: (...args) => harness.confirm(...args) },
@@ -50,11 +50,24 @@ const identity = (module, { preview = false, actions = ['view', 'create', 'edit'
 });
 
 async function open(module, options) {
-  const byId = installDom();
+  const byId = installListDom();
   const [page, init, prefix] = pages[module];
   await page[init](identity(module, options), module);
   const [rows, status, next] = ids[prefix];
   return { byId, rows: byId(rows), status: byId(status), next: byId(next) };
+}
+function installListDom() {
+  const byId = installDom();
+  globalThis.location = new URL('http://localhost/admin/films.html');
+  globalThis.history = {
+    replaceState: (_, __, path) => {
+      globalThis.location = new URL(path, location);
+    },
+  };
+  for (const id of ['add-place', 'add-film', 'new-content', 'new-route'])
+    byId(id).href = 'http://localhost/admin/add.html';
+  for (const prefix of Object.keys(ids)) byId(prefix + '-page').closest = () => byId(prefix + '-pager');
+  return byId;
 }
 const deleteButton = rows => rows.children[0].find(node => node.tagName === 'BUTTON');
 
@@ -82,7 +95,7 @@ for (const module of Object.keys(pages)) {
     const view = await open(module);
     await deleteButton(view.rows).dispatch('click');
     await settle();
-    assert.match(view.rows.textContent, /目前沒有符合條件的/);
+    assert.match(view.rows.textContent, /尚未建立/);
     assert.equal(view.status.textContent, '公開頁面已同步。');
     assert.equal(document.activeElement, view.status);
   });
@@ -127,7 +140,7 @@ test('刪掉最後一頁唯一一筆後退回上一頁，不停在空白頁', as
 test('較慢的舊回應不會蓋掉較新的篩選結果', async () => {
   const pending = [];
   harness.list = query => new Promise(resolve => pending.push([query, resolve]));
-  const byId = installDom();
+  const byId = installListDom();
   const [page] = pages.routes;
   const ready = page.initializeRouteList(identity('routes'));
   byId('route-status').value = 'draft';
@@ -150,4 +163,19 @@ test('發布狀態文字在所有列表一致', () => {
   assert.equal(publicationLabel({ status: 'archived' }, now), '已下架');
   assert.equal(publicationLabel({ status: 'published', publishAt: '2026-07-01T00:00:00Z' }, now), '排程發布');
   assert.equal(publicationLabel({ status: 'published', publishAt: '2026-05-01T00:00:00Z' }, now), '已發布');
+});
+
+test('電影手動同步只在失敗時顯示重試；成功後還原一般操作', async () => {
+  harness.list = async () => ({ items: [], total: 0 });
+  harness.retry = async () => {
+    throw new Error('同步失敗');
+  };
+  const view = await open('films');
+  const sync = view.byId('retry-publication');
+  await sync.dispatch('click');
+  assert.equal(sync.textContent, '重試公開頁面同步');
+  harness.retry = async () => ({ publication: { status: 'succeeded' }, message: '公開頁面已同步。' });
+  await sync.dispatch('click');
+  assert.equal(sync.textContent, '重新同步公開頁面');
+  assert.equal(view.status.textContent, '公開頁面已同步。');
 });

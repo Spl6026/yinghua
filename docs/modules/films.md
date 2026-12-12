@@ -1,5 +1,7 @@
 # 電影與放映場次閱讀指南
 
+電影儲存成功後使用[共用發布提示](content-editing.md)，排程以電影的發布時間判斷，與放映場次分開。
+
 2026-10-25 R02 館舍同步（S：串接總覽 B7／功能規格 E6、L6；E-29）：[cinema.html](../../frontend/pages/cinema.html) 的 `MUSEUM_VISIT_START/END` 標記由 [publish.mjs](../../frontend/scripts/publish.mjs) 置換。館名、地址及開放時間取同一 generation 的 `home.museum`／公開館舍，週表使用既有 `openingHoursLines()`，與 museum 詳情同源；下架顯示空態，不回填原型時間。連結導向館舍詳情與交通資訊，保留 `.museum-info` 排版。無 API／資料表新增。
 
 [film-publication.test.mjs](../../frontend/tests/film-publication.test.mjs) 實際產頁測結構週表、第二版地址／舊式時間、下架空態與文字編碼；本輪 Node 150 項通過。Brave 桌機 1440×900／手機 390×844 已確認時間與 museum 相同、連結可達且無頁面橫向溢出。

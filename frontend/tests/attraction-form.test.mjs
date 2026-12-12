@@ -219,7 +219,7 @@ async function fixture({ creating = false, preview = false, edit = true, view = 
         state.saves.push({ id, body });
         return state.write
           ? state.write()
-          : { attraction: { id: 'a', version: 2 }, publication: { status: 'succeeded' } };
+          : { attraction: { id: 'a', version: 2, status: 'draft' }, publication: { status: 'succeeded' } };
       },
       upload: async body => {
         state.uploads.push(body);
@@ -428,6 +428,8 @@ test('202 已保存但同步失敗沿用新 id；重試不重複新增', async (
   await settle();
   assert.equal(f.state.assignments.length, 0);
   assert.equal(f.node('#retry-place-publication').hidden, false);
+  await f.node('#retry-place-publication').emit('click');
+  assert.equal(f.node('#retry-place-publication').hidden, true);
   assert.equal(f.state.saves[0].id, null);
   f.form.emit('submit');
   await settle();

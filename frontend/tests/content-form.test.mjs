@@ -150,7 +150,7 @@ async function fixture({
     confirmAction: async () => state.confirm,
     flash: text => state.flashes.push(text),
     contentAdminApi: () => api,
-    initializeContentBodyEditor: () => ({ render() {} }),
+    initializeContentBodyEditor: () => ({ render() {}, setDisabled() {} }),
     offerMerchants: () => ({ load: async () => {}, select: async () => {}, refresh() {} }),
   };
   Object.assign(sandbox, await loadWithSandbox('pages/content-form.js', sandbox));

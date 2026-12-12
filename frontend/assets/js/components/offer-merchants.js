@@ -9,6 +9,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
     message = document.querySelector('#merchant-status');
   const previous = document.querySelector('#merchant-previous'),
     next = document.querySelector('#merchant-next');
+  const pager = document.querySelector('nav[aria-label="合作店家分頁"]');
   const records = new Map();
   let page = 1,
     total = 0,
@@ -16,13 +17,16 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
     loading = false;
   const allowed = action => !identity.preview?.active && hasPermission(identity, 'offers', action);
   document.querySelector('#create-merchant').hidden = !allowed('create');
-  document.querySelector('#update-merchant').hidden = !allowed('edit');
+  const updateButton = document.querySelector('#update-merchant');
+  updateButton.hidden = !allowed('edit');
   const names = ['name', 'district', 'address', 'phone', 'website'];
   function fill(record) {
     for (const name of names) document.querySelector('#merchant-' + name).value = record?.[name] || '';
     document.querySelector('#merchant-profile-status').value = record?.status || 'active';
   }
   function controls() {
+    updateButton.disabled = !available() || loading || !allowed('edit') || !records.has(select.value);
+    pager.hidden = total <= 20 && page === 1;
     previous.disabled = !available() || loading || page <= 1;
     next.disabled = !available() || loading || page * 20 >= total;
     document.querySelector('#search-merchants').disabled = !available() || loading;
@@ -47,7 +51,11 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
       if (request !== generation) return;
       total = result.total;
       options(result.items);
-      status(message, `第 ${page} 頁，共 ${total} 個合作店家。`);
+      const empty = query.value.trim() ? '找不到符合的合作店家。' : '目前沒有合作店家。';
+      status(
+        message,
+        total ? `第 ${page} 頁，共 ${total} 個合作店家。` : empty + (select.value ? '已保留原選擇。' : '')
+      );
     } catch (error) {
       if (request === generation) handleAdminError(error, message);
     } finally {
@@ -59,6 +67,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
   }
   select.addEventListener('change', () => {
     fill(records.get(select.value));
+    controls();
     changed();
   });
   document.querySelector('#search-merchants').addEventListener('click', () => {
@@ -66,7 +75,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
     void load();
   });
   query.addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
       page = 1;
       void load();
@@ -109,6 +118,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
     const current = update ? records.get(select.value) : null;
     if (update && !current) {
       status(message, '請先選擇要修正的店家。', true);
+      select.focus();
       return;
     }
     const body = Object.fromEntries(
@@ -125,7 +135,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
         !(await confirmAction(
           '修正共享店家',
           `修正「${current.name}」將同步影響引用此店家的所有優惠。`,
-          document.querySelector('#update-merchant')
+          updateButton
         ))
       )
         return;
@@ -152,7 +162,7 @@ export function offerMerchants(identity, form, available, setBusy, changed) {
     }
   }
   document.querySelector('#create-merchant').addEventListener('click', () => save(false));
-  document.querySelector('#update-merchant').addEventListener('click', () => save(true));
+  updateButton.addEventListener('click', () => save(true));
   return {
     load,
     refresh: controls,

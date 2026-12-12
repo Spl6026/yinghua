@@ -30,7 +30,7 @@ class Node {
     return this.children.flatMap(n => [n, ...n.all()]);
   }
 }
-async function fixture(root = false, preview = false) {
+async function fixture(root = false, preview = false, audit) {
   const host = new Node(),
     message = new Node(),
     retry = new Node(),
@@ -45,7 +45,7 @@ async function fixture(root = false, preview = false) {
     api: async path => {
       calls.push(path);
       return path.includes('audit-logs')
-        ? {
+        ? (audit ?? {
             total: 21,
             items: [
               {
@@ -56,7 +56,7 @@ async function fixture(root = false, preview = false) {
                 actorId: 'admin-id',
               },
             ],
-          }
+          })
         : { counts: { news: 3 }, recent: [], auditAvailable: root };
     },
     element: (_tag, attrs, text) => Object.assign(new Node(), attrs, { textContent: text }),
@@ -97,4 +97,9 @@ test('唯讀模擬不顯示新增或root稽核入口', async () => {
   const f = await fixture(true, true);
   assert.equal(f.calls.length, 1);
   assert.equal(f.host.all().filter(n => n.href).length, 0);
+});
+test('稽核零筆只顯示空狀態', async () => {
+  const { host } = await fixture(true, false, { total: 0, items: [] });
+  assert.ok(host.all().some(node => node.textContent === '目前沒有稽核紀錄。'));
+  assert.equal(host.all().find(node => node['aria-label'] === '操作稽核分頁').hidden, true);
 });

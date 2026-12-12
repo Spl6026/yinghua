@@ -64,3 +64,59 @@
     white-space: nowrap;
   }
 }
+
+#content-body,
+.body-link-dialog input {
+  width: 100%;
+  padding: 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #77796d;
+  font: inherit;
+}
+#content-body {
+  min-height: 14rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#content-body:focus,
+.body-link-dialog input:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+#content-body img {
+  max-width: 100%;
+  height: auto;
+}
+#content-body :is(ul, ol),
+#body-preview :is(ul, ol) {
+  padding-inline-start: 1.6em;
+  list-style: revert;
+}
+#content-body a,
+#body-preview a {
+  color: var(--green);
+  text-decoration: underline;
+}
+#content-body h2,
+#body-preview h2 {
+  font-size: 1.4em;
+  margin-block: 0.6em;
+}
+#body-toolbar button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.body-link-dialog {
+  width: min(90vw, 28rem);
+  padding: 24px;
+}
+.body-link-dialog label {
+  display: block;
+  margin: 14px 0 6px;
+}
+.body-link-dialog .dialog-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}

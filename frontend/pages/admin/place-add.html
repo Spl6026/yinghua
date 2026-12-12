@@ -49,7 +49,7 @@
 <div class="admin-field"><label for="place-websiteUrl">官方網站（HTTP／HTTPS）</label><input id="place-websiteUrl" name="websiteUrl" type="url" maxlength="2000" aria-describedby="website-help" spellcheck="false" autocomplete="off"><p id="website-help" class="helper-text">保留官網原本的協定，不會自動改寫網址。</p></div>
 <div class="admin-field"><label for="place-mapUrl">地圖網址（HTTPS）</label><input id="place-mapUrl" name="mapUrl" type="url" maxlength="2000" spellcheck="false" autocomplete="off"></div>
 <div class="admin-field"><label for="place-status">發布狀態</label><select id="place-status" name="status"><option value="draft">草稿</option><option value="published">發布／排程</option><option value="archived">下架</option></select></div>
-<div class="admin-field"><label for="place-publishAt">發布時間（台北；留空立即發布）</label><input id="place-publishAt" name="publishAt" type="datetime-local" step="1" spellcheck="false" autocomplete="off"></div>
+<div class="admin-field" hidden><label for="place-publishAt">發布時間（台北；留空立即發布）</label><input id="place-publishAt" name="publishAt" type="datetime-local" step="1" spellcheck="false" autocomplete="off"></div>
 <div class="admin-field"><label><input type="checkbox" name="featured" id="place-featured" spellcheck="false" autocomplete="off">首頁精選</label></div>
 <div class="admin-field"><label><input type="checkbox" name="isMuseum" id="place-isMuseum" spellcheck="false" autocomplete="off">作為博物館介紹（僅一筆）</label></div>
 <div class="admin-field"><label for="place-seoTitle">SEO 標題覆寫</label><input id="place-seoTitle" name="seoTitle" type="text" maxlength="160" spellcheck="false" autocomplete="off"></div>
@@ -61,7 +61,7 @@
 <div class="admin-field"><button type="button" id="upload-place-image" class="button button-outline" data-write>上傳圖片 ↗</button></div>
 <div class="admin-field full"><img id="place-photo-preview" class="place-photo-preview" src="/assets/image-placeholder.svg" alt="圖片尚未提供" width="640" height="400"><p id="media-status" class="form-status" role="status" tabindex="-1"></p></div>
 </div>
-<div class="admin-form-actions"><a id="place-cancel" class="button button-outline" href="/admin/places.html">取消</a><a id="place-another" class="button button-outline" href="/admin/place-add.html" hidden>再新增景點 ↗</a><button type="button" class="button button-outline" id="reload-place">重新載入</button><button type="submit" class="button button-dark">新增內容 ↗</button><button type="button" class="button button-outline" id="retry-place-publication" hidden>重試公開頁面同步</button></div>
+<div class="admin-form-actions"><a id="place-cancel" class="button button-outline" href="/admin/places.html">取消</a><a id="place-another" class="button button-outline" href="/admin/place-add.html" hidden>再新增景點 ↗</a><button type="button" class="button button-outline" id="reload-place">重新載入</button><button type="submit" class="button button-dark">儲存草稿</button><button type="button" class="button button-outline" id="retry-place-publication" hidden>重試公開頁面同步</button></div>
 <p id="place-form-status" class="form-status" role="status" tabindex="-1"></p>
 <p class="helper-text">資料儲存及公開頁面同步的結果分開顯示；草稿與下架內容不公開。</p>
 </form></section>

@@ -16,6 +16,8 @@ export async function initializeMemberDirectory() {
     generation = 0,
     timer;
   const dialog = document.querySelector('#member-summary');
+  const clear = document.querySelector('#member-clear');
+  const pager = document.querySelector('#member-pagination');
   let trigger;
   dialog.addEventListener('close', () => trigger?.focus());
   dialog.addEventListener('keydown', event => {
@@ -25,6 +27,8 @@ export async function initializeMemberDirectory() {
     }
   });
   function controls() {
+    clear.hidden = !query.value.trim();
+    pager.hidden = total === 0;
     previous.disabled = busy || page <= 1;
     next.disabled = busy || page * 20 >= total;
   }
@@ -70,7 +74,9 @@ export async function initializeMemberDirectory() {
       }
       if (!result.items.length) {
         const row = element('tr');
-        row.append(element('td', { colspan: '5' }, '沒有符合條件的會員。'));
+        row.append(
+          element('td', { colspan: '5' }, query.value.trim() ? '沒有符合條件的會員。' : '尚未有會員。')
+        );
         rows.append(row);
       }
       document.querySelector('#member-page').textContent = `第 ${page} 頁，共 ${total} 筆`;
@@ -90,11 +96,19 @@ export async function initializeMemberDirectory() {
     }
   }
   query.addEventListener('input', () => {
+    clear.hidden = !query.value.trim();
     clearTimeout(timer);
     timer = setTimeout(() => {
       page = 1;
       void load();
     }, 250);
+  });
+  clear.addEventListener('click', () => {
+    clearTimeout(timer);
+    query.value = '';
+    page = 1;
+    query.focus();
+    void load();
   });
   document.querySelector('#member-search').addEventListener('submit', event => {
     event.preventDefault();

@@ -169,6 +169,44 @@ test('唯讀設定頁可以讀取與重新載入，不能提交', async () => {
   assert.equal(f.state.dirty(), false);
 });
 
+test('SEO 搜尋不得送出設定，換字、零結果和搜尋失敗均撤銷舊選擇', async () => {
+  const f = await fixture();
+  const query = f.field('seo-target-query');
+  const choice = f.field('content-choice');
+  const add = f.form.all().find(node => node.textContent === '加入單筆內容覆寫');
+  const search = f.form.all().find(node => node.textContent === '搜尋內容');
+  assert.equal(add.disabled, true);
+  f.state.read = async () => ({ ...doc(), targets: [{ type: 'film', id: 'a', title: '電影' }] });
+  let prevented = false;
+  query.emit('keydown', {
+    key: 'Enter',
+    preventDefault: () => {
+      prevented = true;
+    },
+  });
+  await settle();
+  assert.equal(prevented, true);
+  choice.value = 'film:a';
+  choice.emit('change');
+  f.form.emit('input', { target: choice });
+  assert.equal(add.disabled, false);
+  assert.equal(f.state.dirty(), false);
+  query.value = '其他';
+  query.emit('input');
+  assert.equal(choice.value, '');
+  assert.equal(add.disabled, true);
+  f.state.read = async () => doc();
+  await search.emit('click');
+  assert.ok(f.form.all().some(node => node.textContent?.includes('找不到符合的內容')));
+  assert.equal(add.disabled, true);
+  f.state.read = async () => {
+    throw new Error('查詢失敗');
+  };
+  await search.emit('click');
+  assert.equal(add.disabled, true);
+  assert.equal(f.state.writes.length, 0);
+});
+
 test('模擬身分即使具有 edit 也維持唯讀', async () => {
   const f = await fixture(true, true);
   assert.equal(f.field('defaults.siteName').disabled, true);

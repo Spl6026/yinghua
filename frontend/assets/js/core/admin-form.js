@@ -2,13 +2,74 @@
 import { adminDestination, handleAdminError, hasPermission } from './session.js';
 import { confirmAction } from '../components/dialog.js';
 import { formErrors, status, unsavedChanges } from './ui.js';
+import { fromTaipeiInput } from './taipei-time.js';
+
+const publicationTimers = new WeakMap();
+
+export function renderPublicationAction(form) {
+  if (!publicationTimers.has(form)) {
+    const refresh = () => renderPublicationAction(form);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener?.('visibilitychange', refresh);
+  }
+  clearTimeout(publicationTimers.get(form));
+  const { status, publishAt } = form.elements;
+  const publishing = status.value === 'published';
+  publishAt.closest('.admin-field').hidden = !publishing;
+  const remaining = Date.parse(fromTaipeiInput(publishAt.value)) - Date.now();
+  const scheduled = publishing && remaining > 0;
+  // 長期排程分段計時，避免超出瀏覽器的計時上限。切回分頁時也重新讀取時鐘。
+  publicationTimers.set(
+    form,
+    scheduled ? window.setTimeout(() => renderPublicationAction(form), Math.min(remaining, 86400000)) : null
+  );
+  const label = publishing
+    ? scheduled
+      ? '排程發布'
+      : '立即發布'
+    : status.value === 'archived'
+      ? '儲存為下架'
+      : '儲存草稿';
+  form.querySelector('[type="submit"]').textContent = label;
+  return label;
+}
+
+export function publicationActionReady(form, message) {
+  const submit = form.querySelector('[type="submit"]');
+  const previous = submit.textContent;
+  if (renderPublicationAction(form) === '立即發布' && previous === '排程發布') {
+    status(message, '原定時間已過。請重新選擇時間，或按「立即發布」確認。', true);
+    message.focus();
+    return false;
+  }
+  return true;
+}
+
+// 只把清單的查詢條件帶回固定的站內路徑，編輯頁自己的 id 不屬於清單。
+export function listReturnHref(path) {
+  const from = new URLSearchParams(location.search);
+  const query = new URLSearchParams();
+  for (const key of ['q', 'status', 'type', 'active', 'page']) {
+    if (from.get(key)) query.set(key, from.get(key));
+  }
+  return query.size ? path + (path.includes('?') ? '&' : '?') + query : path;
+}
 
 /**
  * 沒有列表檢視權限的人（例如只能新增）不能回到列表：「取消」與頁首返回連結改指向他能用的頁面；
  * 若那正是目前這張新增表單，就改回網站首頁，避免連結指回自己。
  */
 export function redirectBackLinks(identity, module, cancel, ownAddPage) {
-  if (hasPermission(identity, module, 'view')) return;
+  if (hasPermission(identity, module, 'view')) {
+    const query = listReturnHref('');
+    if (query)
+      for (const link of [cancel, document.querySelector('.admin-preview')]) {
+        // 管理員表單頁首仍指向前台，不能把帳號或 Email 搜尋條件帶到網站首頁。
+        if (link && link.pathname === cancel.pathname) link.href = link.pathname + query;
+      }
+    return;
+  }
   const destination = adminDestination(identity);
   const href = destination === ownAddPage ? '/index.html' : destination;
   const text = href === '/index.html' ? '返回網站' : '返回可用頁面';
