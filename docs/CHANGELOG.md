@@ -4,6 +4,12 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-12-12　HTTPS 轉址納入 cPanel 產包
+
+正式站的 HTTP 轉 HTTPS 規則原本只寫在主機的 `.htaccess`，重新上傳完整版本會遺失。現在由 `build-cpanel.py --origin` 依正式網域寫入，`/.well-known/` 除外。已用 Apache 2.4 確認固定頁、首頁與 API 的 HTTP 網址轉到正式網域，HTTPS 網址不重複轉址，通用版本不轉址。
+
+以原始碼重新產包，與歷次上傳檔案比對：程式修正都已在原始碼，其餘差異為排版、網址設定、版本與說明文件。[cPanel 部署](CPANEL.md) 補上 releases 的產生方式。
+
 ## 2026-12-12　cPanel 產頁程式整理
 
 PhpPublicationViews 依職責拆開：PhpPublicationHtml 放跳脫、日期、圖片與網址規則，PhpPublicationCards 放清單卡片，PhpPublicationDetails 放四類詳情，PhpPublicationViews 只負責列出頁面並填入頁殼。以同一份快照比對整理前後的 103 個檔案，含空站、分頁與特殊字元，內容完全相同。

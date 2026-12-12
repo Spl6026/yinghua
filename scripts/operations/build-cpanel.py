@@ -11,6 +11,7 @@ import tempfile
 from cpanel_database import OUTPUT as EMPTY_DATABASE, source_digest
 
 ROOT = Path(__file__).resolve().parents[2]
+PLACEHOLDER_ORIGIN = 'https://cpanel-build.invalid'
 
 
 def build(root, origin, vendor):
@@ -51,7 +52,7 @@ def build(root, origin, vendor):
         target = public / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         html = (fixed / relative).read_text(encoding='utf8')
-        target.write_text(html.replace('https://cpanel-build.invalid/', '/'), encoding='utf8')
+        target.write_text(html.replace(PLACEHOLDER_ORIGIN + '/', '/'), encoding='utf8')
     shutil.rmtree(frontend / 'scripts')
     for directory in ('pages', 'templates', 'assets'):
         shutil.rmtree(frontend / directory)
@@ -60,7 +61,13 @@ def build(root, origin, vendor):
     shutil.copytree(ROOT / 'deploy/cpanel/api', public / 'api')
     rules = public / '.htaccess'
     paths = '|'.join(re.escape(route.lstrip('/')) for route in sorted(shells))
-    rules.write_text(rules.read_text(encoding='utf8').replace(
+    # 固定頁由 Apache 直接送出，不會經過 PHP 的網址檢查，所以在這裡轉到 HTTPS。
+    # 網址寫死為正式網域，不沿用請求的 Host。憑證更新要能用 HTTP 讀取 .well-known。
+    https = '' if origin == PLACEHOLDER_ORIGIN else (
+        'RewriteCond %{HTTPS} !=on\n'
+        'RewriteCond %{REQUEST_URI} !^/\\.well-known/\n'
+        f'RewriteRule ^ {origin}%{{REQUEST_URI}} [R=301,END]\n')
+    rules.write_text(rules.read_text(encoding='utf8').replace('# HTTPS_RULE\n', https).replace(
         '# STATIC_HTML_RULE', f'RewriteRule ^(?:{paths})$ - [END]'
     ), encoding='utf8')
     shutil.copy2(ROOT / 'deploy/cpanel/refresh-publication.php', private)
@@ -79,7 +86,7 @@ def build(root, origin, vendor):
 def main():
     from urllib.parse import urlsplit
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--origin', default='https://cpanel-build.invalid')
+    parser.add_argument('--origin', default=PLACEHOLDER_ORIGIN)
     parser.add_argument('--vendor', type=Path, required=True)
     args = parser.parse_args()
     origin = urlsplit(args.origin)
@@ -94,7 +101,7 @@ def main():
         stage.mkdir()
         build(stage, args.origin.rstrip('/'), args.vendor)
         version = (stage / 'yinghua-private/version.txt').read_text(encoding='ascii')
-        name = version if origin.hostname == 'cpanel-build.invalid' else f'{version}-{origin.hostname}'
+        name = version if args.origin.rstrip('/') == PLACEHOLDER_ORIGIN else f'{version}-{origin.hostname}'
         destination = output / name
         if destination.exists():
             parser.exit(1, f'發布目錄已存在，為保留原始交付內容未覆寫：{destination}\n')

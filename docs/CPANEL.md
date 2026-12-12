@@ -36,6 +36,18 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 
 以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設由正式設定提供網址。每個版本獨立輸出在專案根目錄 releases/，直接上傳兩個目錄。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。
 
+指定 `--origin` 時，`.htaccess` 會加入 HTTP 轉 HTTPS 的規則，`/.well-known/` 除外，讓憑證可以自動更新。未指定網域的通用版本不含這條規則。
+
+### releases 與原始碼的關係
+
+releases/ 是產出物，不進 Git，也不直接修改。所有修正都先改 `backend/`、`frontend/` 或 `deploy/cpanel/`，再重新產生：
+
+- `backend/` 的程式、設定與資料庫遷移複製到 `yinghua-private/backend`。
+- `frontend/` 建置後，瀏覽器資產與登入、會員、後台等固定頁放進 `public_html`，公開頁的頁殼放進 `yinghua-private/fixed`，由 PHP 填入內容。
+- `deploy/cpanel/` 提供 `.htaccess`、PHP 入口、設定範例與空資料庫。
+
+日期命名的更新包只是完整版本中有變動的檔案，用來減少上傳量，目前由人工挑選。更新包不含 `environment.php`、`storage/` 與資料庫。若在主機上直接改過檔案，須把同樣的修改補回原始碼，否則下次上傳完整版本會被覆蓋。
+
 若先前匯入中斷，先在 phpMyAdmin 的「結構」確認資料表數量。只將初始化檔匯入空庫；已有資料表時，先確認來源或改用新建的空庫，不要在原庫重複執行。
 
 開發機回歸測試：啟動本機 Docker app，使用含景點、電影、消息及優惠的本機公開快照，執行 `python scripts/operations/test-cpanel-publication.py <正式 vendor 路徑>`。測試在獨立容器與發布目錄比對空清單、週期、舊網址及錯誤頁。

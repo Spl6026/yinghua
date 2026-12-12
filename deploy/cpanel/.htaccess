@@ -1,6 +1,7 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 RewriteEngine On
+# HTTPS_RULE
 RewriteRule ^api(?:/|$) api/index.php [END]
 RewriteCond %{QUERY_STRING} ^$
 RewriteCond %{HTTP_COOKIE} !(^|;\s*)spl_member_session=[^;]+
