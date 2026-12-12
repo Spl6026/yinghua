@@ -8,9 +8,9 @@ export function offerCards(items) {
           '</div>',
           () => `<span class="place-type">${escapeHtml(merchant.district)}・期間限定</span></div>`
         );
-        return `<article class="place-card reveal in-view">${image}<div class="place-body"><span class="place-area">${escapeHtml(merchant.name)}　/　優惠至 ${escapeHtml(item.validTo || '依店家公告')}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="place-details"><strong>${escapeHtml(item.discount)}</strong><span class="place-actions"><a href="${escapeHtml(item.url)}">優惠詳情 ↗</a></span></div></div></article>`;
+        return `<article class="place-card reveal in-view">${image}<div class="place-body"><span class="place-area">${escapeHtml(merchant.name)}${item.validTo ? '　/　優惠至 ' + escapeHtml(item.validTo) : ''}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="place-details"><strong>${escapeHtml(item.discount)}</strong><span class="place-actions"><a href="${escapeHtml(item.url)}">優惠詳情 ↗</a></span></div></div></article>`;
       })
-      .join('') || '<p class="empty-results">目前沒有上架中的店家優惠。</p>'
+      .join('') || '<p class="empty-results">目前沒有進行中的優惠。</p>'
   );
 }
 export function offerDetail(item) {

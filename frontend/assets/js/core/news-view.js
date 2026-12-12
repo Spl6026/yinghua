@@ -1,7 +1,7 @@
 import { escapeHtml, contentDate, contentImage } from './content-view.js';
 import { taipeiParts } from './taipei-time.js';
 export const newsLabel = type => (type === 'event' ? '活動' : '城市消息');
-export function newsCards(items) {
+export function newsCards(items, type = '') {
   return (
     items
       .map(item => {
@@ -18,11 +18,12 @@ export function newsCards(items) {
         );
         return `<a class="news-item news-card reveal in-view" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${image}<div class="news-card-body"><div class="news-item-top"><span>新竹現場</span><time datetime="${escapeHtml(item.publishAt)}">${escapeHtml(date)}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><div class="news-card-footer"><span>發布日期　${escapeHtml(date)}</span><strong>閱讀文章 <span aria-hidden="true">↗</span></strong></div></div><span class="sr-only">（另開新分頁）</span></a>`;
       })
-      .join('') || '<p class="empty-results">目前沒有符合分類的消息。</p>'
+      .join('') ||
+    `<p class="empty-results">${type ? '目前沒有符合分類的消息。' : '目前沒有已發布的消息。'}</p>`
   );
 }
 export function newsFeatured(item) {
-  if (!item) return '<p class="empty-results">目前沒有活動與消息。</p>';
+  if (!item) return '';
   return `<div class="news-feature">${contentImage(item, 'news-feature-photo')}<div><span class="news-tag">推薦・${escapeHtml(newsLabel(item.type))}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><a class="text-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">閱讀${item.type === 'event' ? '活動' : '消息'}資訊 <span>→</span><span class="sr-only">（另開新分頁）</span></a></div></div>`;
 }
 export function newsDetail(item) {

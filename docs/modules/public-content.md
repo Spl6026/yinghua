@@ -126,4 +126,8 @@ CLI exit：0 成功／預覽／unchanged，2 驗證失敗，3 衝突，4 saved_p
 
 發布器在版本啟用前將目錄設為 0755，讓 Nginx 工作程序能進入目錄讀取公開頁，寫入權仍屬於發布帳號。
 
+cPanel 的產頁程式分為 PhpPublicationHtml（跳脫、日期、圖片與網址）、PhpPublicationCards（清單卡片）、PhpPublicationDetails（四類詳情）及 PhpPublicationViews（頁面清單與填入頁殼）。詳情版型在 Node 與 PHP 各有一份，修改時須同步調整，並以 `scripts/operations/test-cpanel-publication.py` 比對。發布版本由頁殼與 `Php*.php` 的內容計算。
+
 cPanel 由 PhpContentRenderer 將公開快照交給 PhpPublicationViews 與 PhpPublicationPages，產生靜態內容與索引。新版本完整寫入才以 rename 切換 active-version，PHP 請求經公開入口讀取對應版本。兩種部署模式共用 FileContentRenderer 的鎖定及清單檢查。
+
+cPanel 消息列表每頁 20 筆，只有多頁才顯示導覽，空清單不重複顯示焦點提示。優惠卡有 validTo 才顯示截止日期。

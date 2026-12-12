@@ -13,6 +13,9 @@ export function screeningDate(stamp) {
     ),
   };
 }
+export function screeningPeriodExpired(period, now = Date.now()) {
+  return Boolean(period && (now < Date.parse(period.from) || now >= Date.parse(period.to)));
+}
 export function screeningPeriodLabel(period) {
   return `${screeningDate(period.from).date} — ${screeningDate(new Date(Date.parse(period.to) - 1).toISOString()).date}`;
 }

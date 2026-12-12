@@ -395,8 +395,9 @@ readonly class Composition
 
         $transactions = new PdoTransactions($database);
 
+        $publications = new PublicationRepository($database);
         return new ContentPublication(
-            new PublicationRepository($database),
+            $publications,
             FileContentRenderer::forDeployment($this->config),
             new SearchRepository($database, $transactions),
             new PublicationSnapshotBuilder(
@@ -409,6 +410,7 @@ readonly class Composition
                 new RecommendedRouteRepository($database),
                 new SeoPublication(new SeoSettingsRepository($database), new SeoOverrideRepository($database)),
                 new GeneralSettingsRepository($database),
+                $this->config->string('PUBLICATION_ENGINE', 'node') === 'php' ? $publications : null,
             ),
         );
     }

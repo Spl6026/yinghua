@@ -11,6 +11,7 @@ header('Cache-Control: no-store');
 try {
     require $private . '/environment.php';
     require $private . '/backend/vendor/autoload.php';
+    require $private . '/refresh-publication.php';
     $config = new Config();
     $origin = $config->origin();
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
@@ -32,7 +33,6 @@ try {
         return;
     }
     $dist = $private . '/fixed';
-    $published = \Yinghua\Adapters\PhpContentRenderer::activeDirectory($config->string('PUBLICATION_PATH'));
     $path = $path === '/' ? '/index.html' : $path;
     $type = 'text/html; charset=UTF-8';
     $internal = static function (string $endpoint) use ($uri, $config) {
@@ -40,6 +40,21 @@ try {
         $_SERVER['REQUEST_URI'] = '/api/v1/' . $endpoint;
         $_SERVER['REQUEST_METHOD'] = 'GET';
         return (new Composition($config))->kernel()->handle(Request::capture());
+    };
+    $notFound = static function () use ($dist, $head): void {
+        http_response_code(404);
+        header('Content-Type: text/html; charset=UTF-8');
+        if (!$head) {
+            readfile($dist . '/404.html');
+        }
+    };
+    $resolveDetail = static function (string $module) use ($internal, $notFound, $head): void {
+        $response = $internal($module . '/resolve-url');
+        if ($response->status === 404) {
+            $notFound();
+            return;
+        }
+        $response->emit(bin2hex(random_bytes(16)), $head);
     };
     if (preg_match('~^/media/([a-f0-9-]{36}\.(jpg|png|webp))$~D', $path, $m)) {
         $gate = $internal('admin/media/access');
@@ -52,14 +67,12 @@ try {
     } elseif (preg_match('~^/(?:[a-z0-9-]+/)?[a-z0-9-]+\.html$|^/(?:robots\.txt|sitemap(?:-[1-9][0-9]*)?\.xml)$~D', $path)) {
         $aliases = ['place' => 'attractions', 'film' => 'films', 'news' => 'news', 'offer' => 'offers'];
         if (preg_match('~^/(place|film|news|offer)-detail\.html$~D', $path, $m)) {
-            $internal($aliases[$m[1]] . '/resolve-url')->emit(bin2hex(random_bytes(16)), $head);
+            refreshPublicationIfDue($config);
+            $resolveDetail($aliases[$m[1]]);
             return;
         }
         if ($path === '/404.html') {
-            http_response_code(404);
-            if (!$head) {
-                readfile($dist . '/404.html');
-            }
+            $notFound();
             return;
         }
         $shell = in_array($path, require $private . '/shells.php', true);
@@ -68,8 +81,11 @@ try {
             header('Location: /login.html?returnTo=' . rawurlencode($path), true, 302);
             return;
         }
-        $file = ($shell ? $dist : $published) . $path;
+        $file = $dist . $path;
         if (!$shell) {
+            refreshPublicationIfDue($config);
+            $published = \Yinghua\Adapters\PhpContentRenderer::activeDirectory($config->string('PUBLICATION_PATH'));
+            $file = $published . $path;
             if ($internal('publication/access')->status !== 204) {
                 http_response_code(503);
                 if (!$head && $path === '/index.html') {
@@ -85,14 +101,14 @@ try {
                 };
                 if (!is_string($page) || !preg_match('/^[1-9][0-9]{0,4}$/D', $page)
                     || !in_array($category, ['all', 'event', 'city', 'active'], true)) {
-                    http_response_code(404);
+                    $notFound();
                     return;
                 }
                 $file = "$published/_content_pages/$m[1]/$category/$page.html";
             }
             if (!is_file($file) && preg_match('~^/(places|films|news|offers)/~', $path, $m)) {
                 $module = $m[1] === 'places' ? 'attractions' : $m[1];
-                $internal($module . '/resolve-url')->emit(bin2hex(random_bytes(16)), $head);
+                $resolveDetail($module);
                 return;
             }
             $type = match (pathinfo($path, PATHINFO_EXTENSION)) {
@@ -101,14 +117,11 @@ try {
             header('Cache-Control: no-cache');
         }
     } else {
-        http_response_code(404);
+        $notFound();
         return;
     }
     if (!is_file($file)) {
-        http_response_code(404);
-        if (!$head) {
-            readfile($dist . '/404.html');
-        }
+        $notFound();
         return;
     }
     header('Content-Type: ' . $type);

@@ -32,13 +32,24 @@ final class PhpContentRenderer extends FileContentRenderer
         return self::activeDirectory($this->config->string('PUBLICATION_PATH'));
     }
 
+    /** 由頁殼與產頁程式的內容算出版本；只更新其中一個檔案，下次同步也會重新產生頁面。 */
     public function version(): string
     {
-        $version = file_get_contents($this->config->frontendSourcePath() . '/.renderer-version');
-        if ($version === false || !preg_match('/^[a-f0-9]{64}$/D', trim($version))) {
-            throw new RuntimeException('Missing PHP publication version.');
+        $shells = dirname($this->config->frontendSourcePath()) . '/fixed';
+        $files = [...glob($shells . '/*.html') ?: [], ...glob(__DIR__ . '/Php*.php') ?: []];
+        $digest = hash_init('sha256');
+        foreach ($files as $file) {
+            $content = file_get_contents($file);
+            if ($content === false) {
+                throw new RuntimeException('Cannot read publication source.');
+            }
+            hash_update($digest, basename($file) . "\0" . strlen($content) . "\0" . $content);
         }
-        return trim($version);
+        if (!is_file($shells . '/index.html')) {
+            throw new RuntimeException('Missing built pages.');
+        }
+
+        return hash_final($digest);
     }
 
     public function render(array $snapshot): void
@@ -77,6 +88,8 @@ final class PhpContentRenderer extends FileContentRenderer
             $manifest = Json::encode($files);
             self::write($root . '/.files.json', $manifest);
             self::write($root . '/.snapshot.json', Json::encode([...$snapshot, 'filesChecksum' => hash('sha256', $manifest)]));
+            $nextRefreshAt = $snapshot['nextRefreshAt'] ?? null;
+            self::write($root . '/.refresh-at', is_int($nextRefreshAt) ? (string) $nextRefreshAt : '0');
             self::write($temporary, $name);
             if (!rename($temporary, $base . '/active-version')) {
                 throw new RuntimeException('Cannot activate publication.');

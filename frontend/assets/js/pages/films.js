@@ -1,4 +1,4 @@
-import { filmRows, screeningPeriodLabel } from '../core/film-view.js';
+import { filmRows, screeningPeriodExpired, screeningPeriodLabel } from '../core/film-view.js';
 import { element, status } from '../core/ui.js';
 import { fallbackContentImages } from '../core/content-view.js';
 import { publicApi } from '../api/public-api.js';
@@ -12,12 +12,12 @@ if (list && snapshot) {
   const pager = element('div', { className: 'pagination-controls' });
   const previous = element('button', { type: 'button', className: 'button button-outline' }, '上一頁');
   const next = element('button', { type: 'button', className: 'button button-outline' }, '下一頁');
-  let initialTotal = 0;
+  let publication = {};
   try {
-    initialTotal = JSON.parse(snapshot.textContent).total || 0;
+    publication = JSON.parse(snapshot.textContent);
   } catch {}
   const films = createPagedList({
-    total: initialTotal,
+    total: publication.total || 0,
     fetchPage: ({ page, pageSize }) => publicApi.films({ week: 'current', page, pageSize }),
     onBusy: controls,
     render(data, state) {
@@ -46,6 +46,7 @@ if (list && snapshot) {
   pager.append(previous, next);
   list.after(notice, pager);
   controls();
+  if (screeningPeriodExpired(publication.period)) void films.reset();
   const turn = offset => {
     if (!films.state.busy) status(notice, '正在讀取片單…');
     return films.goTo(films.state.page + offset);

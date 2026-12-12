@@ -162,3 +162,5 @@ PR 會由 GitHub Actions（`.github/workflows/checks.yml`）自動執行不需�
 ## cPanel 發布目錄
 
 開發機透過 scripts/operations/build-cpanel.py 預先建置前端，打包正式 PHP 依賴。主機使用 public_html 與同層的 yinghua-private，透過 PUBLICATION_ENGINE=php 選擇原生 PHP 發布器。命令、私有設定檔與排程見 [cPanel 部署指南](CPANEL.md)。
+
+在 cPanel，公開內容讀取入口會在台北午夜或排定的發布時間到達後同步更新；Cron 可提前執行相同發布工作。詳見 [cPanel 部署](CPANEL.md)。

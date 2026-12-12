@@ -6,7 +6,7 @@
 
 ## 主機條件
 
-PHP 8.5（網頁與 CLI 使用同版）、DOM HTML5、mbstring、gd、pdo_mysql、MariaDB 相容的資料表／trigger 權限。Apache 或相容 Web Server 須允許 .htaccess、RewriteRule、Header、Options。PHP 需可使用 同目錄 rename 和 flock，主機須提供 PHP CLI 排程。確認 HTTPS 已啟用。Node 和 Docker 只用於開發，不用上傳。
+PHP 8.5（網頁與 CLI 使用同版）、DOM HTML5、mbstring、gd、pdo_mysql、MariaDB 相容的資料表／trigger 權限。Apache 或相容 Web Server 須允許 .htaccess、RewriteRule、Header、Options。PHP 需可使用 同目錄 rename 和 flock，PHP CLI 排程可選用。確認 HTTPS 已啟用。Node 和 Docker 只用於開發，不用上傳。
 
 ## 初次設定
 
@@ -24,7 +24,7 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 
 固定管理員初始化時依終端提示輸入 Email、密碼並再次確認。用自己的資料庫初次發布，發布目錄沒有會員、編輯內容或正式帳密。
 
-4. 用 cPanel Cron Jobs 定期執行以下命令，將路徑換成主機實際位置。編輯後會立即嘗試發布。預約上下架隨排程生效；若方案只能每分鐘執行，可能延後約一個排程週期，請在上線前確認可接受的時間。
+4. 公開頁與內容 API 在第一次到期讀取時會檢查並同步發布，同時到站者共用發布鎖。也可用 cPanel Cron Jobs 預先定期執行以下命令，將路徑換成主機實際位置。編輯後會立即嘗試發布。預約上下架隨排程生效；若方案只能每分鐘執行，可能延後約一個排程週期，請在上線前確認可接受的時間。
 
 ```sh
 /path/to/php -d auto_prepend_file=/home/ACCOUNT/yinghua-private/environment.php /home/ACCOUNT/yinghua-private/backend/bin/console.php content:tick
@@ -37,3 +37,5 @@ php -d auto_prepend_file="$PWD/environment.php" backend/bin/readiness.php public
 以 backend/composer.lock 安裝正式依賴（composer install --no-dev），執行 python scripts/operations/build-cpanel.py --vendor 路徑。可加 --origin https://正式網域，預設由正式設定提供網址。每個版本獨立輸出在專案根目錄 releases/，直接上傳兩個目錄。固定頁、第三方 PHP 依賴和瀏覽器資產皆已包含。
 
 若先前匯入中斷，先在 phpMyAdmin 的「結構」確認資料表數量。只將初始化檔匯入空庫；已有資料表時，先確認來源或改用新建的空庫，不要在原庫重複執行。
+
+開發機回歸測試：啟動本機 Docker app，使用含景點、電影、消息及優惠的本機公開快照，執行 `python scripts/operations/test-cpanel-publication.py <正式 vendor 路徑>`。測試在獨立容器與發布目錄比對空清單、週期、舊網址及錯誤頁。
