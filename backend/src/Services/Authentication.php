@@ -54,41 +54,47 @@ class Authentication
 
     public function login(IdentityKind $kind, LoginInput $input, ClientContext $client, string $previousToken = ''): AuthGrant
     {
+        // 驗證失敗也必須提交計數與事件；等交易完成後才交給 HTTP 層回報錯誤。
+        $result = $this->transactions->run(fn() => $this->attemptLogin($kind, $input, $client, $previousToken));
+        if ($result instanceof ApplicationError) {
+            throw $result;
+        }
+        return $result;
+    }
+
+    private function attemptLogin(IdentityKind $kind, LoginInput $input, ClientContext $client, string $previousToken): AuthGrant|ApplicationError
+    {
+        $scope = $kind->value . '-login-failures';
+        $identifier = $input->identifier . '|' . $client->ipHash;
         try {
-            // 同一來源對同一帳號 15 分鐘只能試 5 次；若只以帳號計數，任何人知道帳號名稱就能從別處持續把本人鎖在門外。
-            // 帳號另設較寬的總上限，擋下分散來源的大量猜測。
+            $failures = $this->limiter->loginFailures($scope, $identifier);
             $this->limiter->check($kind->value . '-login-ip', $client->ipHash, 40, 900);
-            $this->limiter->check($kind->value . '-login-account-ip', $input->identifier . '|' . $client->ipHash, 5, 900);
             $this->limiter->check($kind->value . '-login-account', $input->identifier, 50, 900);
         } catch (ApplicationError $error) {
             $this->events->auth('login', false, 'RATE_LIMITED', $kind, null, $input->identifier, $client);
-            throw $error;
+            return $error;
         }
         $account = $this->accounts->byLogin($kind, $input->identifier);
         $verified = $this->passwords->verify($input->password, $account?->passwordHash);
         if ($account === null || !$account->isActive() || !$verified) {
             $this->events->auth('login', false, 'INVALID_CREDENTIALS', $kind, $account, $input->identifier, $client);
+            return $this->limiter->failedLogin($scope, $identifier, $failures + 1);
+        }
+        $fresh = $this->accounts->find($kind, $account->id, true);
+        if ($fresh === null || !$fresh->isActive() || !hash_equals($fresh->passwordHash, $account->passwordHash)) {
             throw new ApplicationError(ErrorCode::InvalidCredentials, '帳號或密碼不正確。');
         }
-        $grant = $this->transactions->run(function () use ($kind, $account, $input, $client, $previousToken): AuthGrant {
-            $fresh = $this->accounts->find($kind, $account->id, true);
-            if ($fresh === null || !$fresh->isActive() || !hash_equals($fresh->passwordHash, $account->passwordHash)) {
-                throw new ApplicationError(ErrorCode::InvalidCredentials, '帳號或密碼不正確。');
-            }
-            if ($this->passwords->needsRehash($fresh->passwordHash)) {
-                $this->accounts->rehashPassword($kind, $fresh->id, $this->passwords->hash($input->password));
-            }
-            $token = Secrets::token();
-            $this->sessions->create($fresh, $token, $client);
-            $this->sessions->revoke($kind, $previousToken);
-            $this->accounts->loginSeen($kind, $fresh->id);
-            $this->events->auth('login', true, 'OK', $kind, $fresh, $input->identifier, $client);
+        if ($this->passwords->needsRehash($fresh->passwordHash)) {
+            $this->accounts->rehashPassword($kind, $fresh->id, $this->passwords->hash($input->password));
+        }
+        $token = Secrets::token();
+        $this->sessions->create($fresh, $token, $client);
+        $this->sessions->revoke($kind, $previousToken);
+        $this->accounts->loginSeen($kind, $fresh->id);
+        $this->events->auth('login', true, 'OK', $kind, $fresh, $input->identifier, $client);
 
-            return new AuthGrant($fresh, $token);
-        });
-        $this->limiter->clear($kind->value . '-login-account-ip', $input->identifier . '|' . $client->ipHash);
-
-        return $grant;
+        $this->limiter->clear($scope, $identifier);
+        return new AuthGrant($fresh, $token);
     }
 
     public function register(RegisterInput $input, ClientContext $client, string $previousToken = ''): AuthGrant
