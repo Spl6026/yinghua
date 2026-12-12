@@ -1,5 +1,6 @@
 """在開發機組裝 cPanel 檔案；只將明確選取的公開資產放進 public_html。"""
 import argparse
+from datetime import date
 import json
 import os
 from pathlib import Path
@@ -83,11 +84,45 @@ def build(root, origin, vendor):
         (private / path).mkdir(parents=True)
 
 
+def keep_update(stage, since):
+    """只留下指定提交之後需要上傳的檔案。
+
+    瀏覽器以含版本號的完整網址辨認 JS 模組。只換其中幾個檔案，同一個模組會以新舊版本號各載入一次，
+    因此前端一有變動就附上全部資產、固定頁與頁殼，不逐檔挑選。
+    """
+    changed = subprocess.check_output(
+        ['git', '-c', 'core.quotepath=false', 'diff', '--name-only', '--no-renames', '--diff-filter=d', since, 'HEAD', '--',
+         'backend', 'frontend', 'deploy/cpanel'], cwd=ROOT, text=True, encoding='utf8').split('\n')
+    changed = [path for path in changed if path and not path.startswith(('frontend/tests/', 'backend/tests/'))]
+    if any(path.startswith('backend/composer.') for path in changed):
+        raise ValueError('PHP 套件有變動，請改用完整版本')
+    wanted = {'yinghua-private/version.txt'}
+    wanted.update('yinghua-private/' + path for path in changed if path.startswith(('backend/', 'frontend/resources/')))
+    for path in changed:
+        if path.startswith('deploy/cpanel/'):
+            name = path.removeprefix('deploy/cpanel/')
+            wanted.update(('public_html/' + name, 'yinghua-private/' + name))
+    wanted.discard('yinghua-private/empty-database.sql')
+    if any(path.startswith('frontend/') for path in changed):
+        wanted.update(path.relative_to(stage).as_posix() for path in stage.rglob('*') if path.is_file() and (
+            path.is_relative_to(stage / 'public_html/assets') and 'fonts' not in path.parts
+            or path.is_relative_to(stage / 'public_html') and path.suffix == '.html'
+            or path.is_relative_to(stage / 'yinghua-private/fixed')))
+        wanted.update('public_html/' + path.removeprefix('frontend/') for path in changed if path.startswith('frontend/assets/fonts/'))
+    for path in stage.rglob('*'):
+        if path.is_file() and path.relative_to(stage).as_posix() not in wanted:
+            path.unlink()
+    for path in sorted((p for p in stage.rglob('*') if p.is_dir()), reverse=True):
+        if not any(path.iterdir()):
+            path.rmdir()
+
+
 def main():
     from urllib.parse import urlsplit
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--origin', default=PLACEHOLDER_ORIGIN)
     parser.add_argument('--vendor', type=Path, required=True)
+    parser.add_argument('--since', help='更新包：只輸出這個提交之後需要上傳的檔案')
     args = parser.parse_args()
     origin = urlsplit(args.origin)
     if origin.scheme != 'https' or not origin.hostname or origin.username or origin.password or origin.path not in ('', '/') or origin.query or origin.fragment:
@@ -102,6 +137,9 @@ def main():
         build(stage, args.origin.rstrip('/'), args.vendor)
         version = (stage / 'yinghua-private/version.txt').read_text(encoding='ascii')
         name = version if args.origin.rstrip('/') == PLACEHOLDER_ORIGIN else f'{version}-{origin.hostname}'
+        if args.since:
+            keep_update(stage, args.since)
+            name = f'{date.today()}-cPanel更新-{version}'
         destination = output / name
         if destination.exists():
             parser.exit(1, f'發布目錄已存在，為保留原始交付內容未覆寫：{destination}\n')
