@@ -31,11 +31,10 @@ const blocks = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'BLOCKQUOTE']);
 
 // 瀏覽器編輯時會把清單或段落放進另一個段落，但 HTML 段落不能包含其他區塊，公開頁會因此多出空段落。
 // 將區塊移到外層，前後若有文字則各自保留成段落。
-function separateBlocks(paragraph) {
-  if (![...paragraph.children].some(child => blocks.has(child.tagName))) return paragraph;
+function separateBlocks(container) {
   const result = document.createDocumentFragment();
   let current = null;
-  for (const child of [...paragraph.childNodes]) {
+  for (const child of [...container.childNodes]) {
     if (blocks.has(child.tagName)) {
       result.append(child);
       current = null;
@@ -72,7 +71,8 @@ function copyBody(source, target) {
       }
     }
     for (const child of node.childNodes) result.append(copy(child));
-    return tag === 'P' ? separateBlocks(result) : result;
+    const nested = tag === 'P' && [...result.children].some(child => blocks.has(child.tagName));
+    return nested ? separateBlocks(result) : result;
   }
   target.replaceChildren(...Array.from(source.childNodes, copy));
 }
@@ -159,6 +159,8 @@ export function initializeContentBodyEditor(form, service, module, available, se
   }
   function synchronize() {
     copyBody(editor, preview);
+    // 直接輸入的第一行沒有標籤，補成段落才會套用公開頁的段落樣式。
+    preview.replaceChildren(separateBlocks(preview));
     input.value = preview.textContent.trim() || preview.querySelector('img') ? preview.innerHTML : '';
   }
   function remember() {
