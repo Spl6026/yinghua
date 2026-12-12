@@ -60,13 +60,27 @@ class Database
     {
         $database = self::connect($config);
         try {
-            $database->pdo->exec('SET SESSION innodb_lock_wait_timeout = 5, max_statement_time = 10');
+            self::limitSession($database->pdo, 'innodb_lock_wait_timeout', 5, 10);
         } catch (PDOException $error) {
             ErrorLog::exception('database_session_limits', $error);
             throw new ApplicationError(ErrorCode::ServiceUnavailable, '服務暫時無法使用。');
         }
 
         return $database;
+    }
+
+    /**
+     * 設定等鎖與單一查詢的上限。MariaDB 用 max_statement_time（秒），
+     * MySQL 沒有這個變數，改用 max_execution_time（毫秒，只限制 SELECT）。
+     */
+    public static function limitSession(PDO $pdo, string $lockVariable, int $lockSeconds, int $statementSeconds): void
+    {
+        $version = $pdo->query('SELECT VERSION()');
+        $mariadb = $version !== false && stripos((string) $version->fetchColumn(), 'mariadb') !== false;
+        $statement = $mariadb
+            ? 'max_statement_time = ' . $statementSeconds
+            : 'max_execution_time = ' . ($statementSeconds * 1000);
+        $pdo->exec('SET SESSION ' . $lockVariable . ' = ' . $lockSeconds . ', ' . $statement);
     }
 
     /**

@@ -85,8 +85,8 @@ class Kernel
             return $this->withSessionTiming(self::error($error), $context);
         } catch (Throwable $error) {
             ErrorLog::exception('request=' . $request->requestId, $error);
-            // 等鎖逾時（1205）或查詢超過時間上限（1969）是暫時的忙碌，回 503 並請瀏覽器稍後再試，而不是當成程式錯誤。
-            if ($error instanceof PDOException && in_array($error->errorInfo[1] ?? null, [1205, 1969], true)) {
+            // 等鎖逾時（1205）或查詢超過時間上限（MariaDB 1969、MySQL 3024）是暫時的忙碌，回 503 並請瀏覽器稍後再試，而不是當成程式錯誤。
+            if ($error instanceof PDOException && in_array($error->errorInfo[1] ?? null, [1205, 1969, 3024], true)) {
                 return self::error(new ApplicationError(ErrorCode::ServiceUnavailable, '系統忙碌中，請稍後再試。', retryAfter: 5));
             }
 

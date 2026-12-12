@@ -4,6 +4,10 @@
 
 2026-11-03 起，新的紀錄只寫在本檔；`PROJECT-GUIDE.md` 只描述目前的架構與用法。更早的完整導讀保存在 [archive/PROJECT-GUIDE-20261103.md](archive/PROJECT-GUIDE-20261103.md)，階段計畫與驗收文件在 [archive/](archive/)。
 
+## 2026-12-07　MySQL 主機的連線時間限制
+
+cPanel 主機使用 MySQL，沒有 MariaDB 的 max_statement_time。連線時依伺服器版本改設 max_execution_time（毫秒，只限制 SELECT），查詢逾時（3024）與 MariaDB 的 1969 一樣回應 503。已在 MySQL 8.0 確認新語法可用，正式站健康檢查正常。
+
 ## 2026-12-03　空庫匯入的排序規則相容性
 
 觸發器使用 utf8mb4_unicode_ci 建立，匯出時移除舊的 NO_AUTO_CREATE_USER 連線模式。資料表與欄位原有的排序規則保留。
