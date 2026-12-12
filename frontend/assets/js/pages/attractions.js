@@ -1,6 +1,6 @@
 // 初次內容由靜態 HTML 提供，篩選與換頁才呼叫公開 API。
 import { element, status } from '../core/ui.js';
-import { placeCard } from '../components/content-cards.js';
+import { placeCard, placeEmptyMessage } from '../components/content-cards.js';
 import { mountMemberActions } from '../core/member-actions.js';
 import { fallbackContentImages } from '../core/content-view.js';
 import { publicApi } from '../api/public-api.js';
@@ -86,6 +86,7 @@ if (typeof document !== 'undefined' && document.body.dataset.managedAttractions)
         next.disabled = state.busy || !places.hasNext();
         if (state.busy) {
           grid.setAttribute('aria-busy', 'true');
+          message.classList.toggle('sr-only', false);
           status(message, '讀取景點中…');
           markTabs();
         } else grid.removeAttribute('aria-busy');
@@ -97,10 +98,18 @@ if (typeof document !== 'undefined' && document.body.dataset.managedAttractions)
           writeUrl(false, state.page);
         }
         grid.replaceChildren(...data.items.map(placeCard));
-        if (!data.items.length)
-          grid.append(element('p', { className: 'empty-results' }, '找不到符合條件的地點，試試其他關鍵字。'));
+        if (!data.items.length) {
+          const filtered =
+            query?.value.trim() ||
+            (district?.value && district.value !== 'all') ||
+            category !== defaultCategory;
+          const empty = placeEmptyMessage(defaultCategory === '美食', filtered);
+          grid.append(element('p', { className: 'empty-results' }, empty));
+        }
         markTabs(data.counts);
         void mountMemberActions();
+        navigation.hidden = !state.total;
+        message.classList.toggle('sr-only', !state.total);
         label.textContent = `第 ${state.page} 頁，共 ${state.total} 筆`;
         status(message, `找到 ${state.total} 筆景點。`);
       },

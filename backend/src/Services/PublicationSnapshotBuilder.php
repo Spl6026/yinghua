@@ -21,6 +21,7 @@ use Yinghua\Repositories\FilmRepository;
 use Yinghua\Repositories\GeneralSettingsRepository;
 use Yinghua\Repositories\NewsRepository;
 use Yinghua\Repositories\OfferRepository;
+use Yinghua\Repositories\PublicationRepository;
 use Yinghua\Repositories\RecommendedRouteRepository;
 use Yinghua\Support\Json;
 
@@ -40,6 +41,7 @@ class PublicationSnapshotBuilder
         private readonly RecommendedRouteRepository $routes,
         private readonly SeoPublication $seo,
         private readonly GeneralSettingsRepository $general,
+        private readonly ?PublicationRepository $schedule = null,
     ) {}
 
     /**
@@ -86,6 +88,9 @@ class PublicationSnapshotBuilder
         $data['home'] = HomeSelection::fromSnapshot($data, $window)->toArray();
         $data['seo'] = $this->seo->project($data);
         $data['general'] = $general->toArray();
+        if ($this->schedule !== null) {
+            $data['nextRefreshAt'] = $this->schedule->nextPublicationTime($now);
+        }
         $data['generation'] = hash('sha256', Json::encode($data));
 
         return $data;

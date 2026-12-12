@@ -51,7 +51,7 @@ export function hasPermission(identity, module, action) {
 const adminPages = {
   dashboard: ['index'],
   attractions: ['places', 'place-add', 'place-edit', '⌖　新增景點'],
-  films: ['films', 'film-add', 'film-edit', '▣　新增映演場次'],
+  films: ['films', 'film-add', 'film-edit', '▣　新增電影'],
   news: ['news', 'news-add', 'news-edit', '▤　新增消息與活動'],
   offers: ['offers', 'offer-add', 'offer-edit', '♧　新增店家優惠'],
   routes: ['routes', 'route-add', 'route-edit', '⌁　建立推薦行程'],

@@ -28,3 +28,8 @@ export function placeCard(item) {
   fallbackContentImages(card);
   return card;
 }
+
+export function placeEmptyMessage(foodPage, filtered = false) {
+  if (filtered) return '沒有符合條件的地點，請調整篩選條件。';
+  return foodPage ? '目前尚無公開美食。' : '目前尚無公開景點。';
+}

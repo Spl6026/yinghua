@@ -26352,6 +26352,10 @@
                 "status": {
                   "type": "string"
                 },
+                "publishAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
                 "updatedAt": {
                   "type": "string"
                 }
@@ -26360,6 +26364,7 @@
                 "module",
                 "title",
                 "status",
+                "publishAt",
                 "updatedAt"
               ],
               "additionalProperties": false

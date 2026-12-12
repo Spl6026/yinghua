@@ -3,12 +3,15 @@ import { fromTaipeiInput, toTaipeiInput } from '../core/taipei-time.js';
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { status, formErrors, submitForm, flash } from '../core/ui.js';
 import { initializeContentBodyEditor } from '../components/content-body-editor.js';
-import { publicationLabel } from '../core/admin-table.js';
+import { publicationNotice } from '../core/admin-table.js';
 import {
   adminFormErrors,
   confirmDiscard,
   createFormState,
+  listReturnHref,
   redirectBackLinks,
+  renderPublicationAction,
+  publicationActionReady,
   uploadFormImage,
 } from '../core/admin-form.js';
 
@@ -47,9 +50,12 @@ export async function initializeContentForm(identity, module, page) {
     render: () => controls(),
   });
   const { available } = state;
+  if (creating && module === 'news' && new URLSearchParams(location.search).get('type') === 'city')
+    form.elements.type.value = 'city';
   const cancel = document.querySelector('#content-cancel');
   redirectBackLinks(identity, module, cancel, `/admin/${module === 'news' ? 'news' : 'offer'}-add.html`);
   function controls() {
+    renderPublicationAction(form);
     for (const node of form.querySelectorAll('input,textarea,select,button')) node.disabled = !available();
     document.querySelector('#reload-content-form').disabled = state.busy || state.completed;
     form.elements.coverAlt.required = Boolean(
@@ -58,6 +64,7 @@ export async function initializeContentForm(identity, module, page) {
       form.elements.image.files.length
     );
     merchants?.refresh();
+    editor?.setDisabled(!available());
   }
   const { setBusy, markDirty: changed } = state;
   const editor = initializeContentBodyEditor(form, service, module, available, setBusy, changed);
@@ -83,8 +90,12 @@ export async function initializeContentForm(identity, module, page) {
       status(mediaMessage, '圖片無法顯示，請確認網址。', true);
     }
   });
-  form.addEventListener('input', changed);
-  form.addEventListener('change', changed);
+  function trackEdit(event) {
+    if (event.target?.id === 'merchant-query') return;
+    changed({ refresh: event.target?.id !== 'content-body' });
+  }
+  form.addEventListener('input', trackEdit);
+  form.addEventListener('change', trackEdit);
   form.elements.coverUrl.addEventListener('input', () => {
     form.elements.coverMediaId.value = '';
     preview.dataset.mediaUrl = '';
@@ -141,7 +152,7 @@ export async function initializeContentForm(identity, module, page) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!available()) return;
+    if (!available() || !publicationActionReady(form, message)) return;
     if (form.elements.image.files.length) {
       status(message, '選擇的封面尚未上傳，請先上傳圖片。', true);
       message.focus();
@@ -161,17 +172,11 @@ export async function initializeContentForm(identity, module, page) {
           let notice = result.publication.message;
           if (result.publication.status === 'succeeded') {
             const label = module === 'offers' ? '優惠' : '消息';
-            const publication = {
-              草稿: '草稿已儲存，尚未公開。',
-              已下架: '已下架。',
-              排程發布: '已排程，將於設定時間發布。',
-              已發布: '已發布，公開頁面已同步。',
-            }[publicationLabel(result.record)];
-            notice = label + publication;
+            notice = publicationNotice(label, result.record);
           }
           if (result.publication.status === 'succeeded' && hasPermission(identity, module, 'view')) {
             flash(notice);
-            location.assign('/admin/' + module + '.html');
+            location.assign(listReturnHref('/admin/' + module + '.html'));
           } else {
             status(message, notice, result.publication.status !== 'succeeded');
             document.querySelector('#content-another').hidden = !hasPermission(identity, module, 'create');

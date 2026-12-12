@@ -1,5 +1,7 @@
 # 共用內容編輯準備
 
+景點、電影、消息與優惠的新增表單預選草稿。選擇發布後才顯示台北時間欄位，按鈕隨輸入切換為「立即發布」或「排程發布」。同步成功後由 `publicationNotice` 依伺服器回傳的狀態及發布時間提示實際結果。內容列表以網址保存搜尋字、發布狀態、附加篩選與頁碼，取消、返回或成功儲存都可回到原來的清單。第一次建立資料和篩選無結果有各自的提示及操作。
+
 2026-10-30，階段九共用前置能力。這一步不新增HTTP操作或管理畫面。
 
 既有NewsManagement／OfferManagement／MerchantManagement原本只接收CLI ImportItem。現在prepareValues接受具體ID與輸入，產生PreparedContentChange；saveChange保存該型別。原CLI prepare／save介面委派共用邏輯，既有匯入冪等及版本規則保留。HTTP可直接共用驗證，不必偽造匯入物件。

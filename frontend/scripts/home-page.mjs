@@ -61,7 +61,11 @@ export async function buildHomePage(source, snapshot, { museum, featured, filmIt
         filmCards(snapshot.home?.films || filmItems, snapshot.home?.filmTotal ?? filmItems.length) +
         close
     );
-    home = mustReplace(home, '10.10 — 10.16', weekLabel);
+    home = mustReplace(
+      home,
+      '<span id="home-film-period"></span>',
+      `<span id="home-film-period">${weekLabel}</span>`
+    );
     home = mustReplace(
       home,
       '映演內容為示意資料，實際場次請以影像博物館公告為準。',
@@ -79,7 +83,7 @@ export async function buildHomePage(source, snapshot, { museum, featured, filmIt
       home,
       '</body>',
       () =>
-        `<script type="application/json" id="home-publication">${jsonForHtml({ ...snapshot.home, generation: snapshot.generation })}</script></body>`
+        `<script type="application/json" id="home-publication">${jsonForHtml({ ...snapshot.home, period: snapshot.filmPeriod, generation: snapshot.generation })}</script></body>`
     );
   return home;
 }

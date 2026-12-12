@@ -25,6 +25,7 @@ export function initializePublicList({
     sequence = 0;
   const load = async (target, changeHistory = true) => {
     const request = ++sequence;
+    notice.className = 'public-content-status';
     notice.textContent = '正在讀取內容…';
     list.setAttribute('aria-busy', 'true');
     try {
@@ -36,7 +37,7 @@ export function initializePublicList({
         location.assign(href);
         return;
       }
-      list.innerHTML = renderItems(data.items);
+      list.innerHTML = renderItems(data.items, target.type);
       renderFeatured(data);
       controls.querySelector('nav')?.remove();
       notice.insertAdjacentHTML(
@@ -47,7 +48,9 @@ export function initializePublicList({
       state = { ...data, type: target.type };
       if (changeHistory) history.pushState(null, '', href);
       updatePublicListSeo(seoContext, href, titleFor(data, target.type), descriptionFor(data, target.type));
-      notice.textContent = `已載入第 ${data.page} 頁，共 ${data.total} 筆內容。`;
+      notice.className = data.total === 0 ? 'public-content-status sr-only' : 'public-content-status';
+      notice.textContent =
+        data.total === 0 ? list.textContent.trim() : `已載入第 ${data.page} 頁，共 ${data.total} 筆內容。`;
       fallbackContentImages();
     } catch (error) {
       if (request !== sequence) return;

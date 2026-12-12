@@ -1,5 +1,7 @@
 # SEO 設定與 HTML 發布閱讀指南
 
+「搜尋單筆內容」按 Enter 只查詢。換關鍵字、找不到內容、查詢失敗或尚未選定項目時，無法加入覆寫。查詢與選擇不會觸發離頁提醒，加入後仍須儲存設定才生效。
+
 2026-10-31：階段十二已完成同成功generation的JSON-LD、robots與sitemap，沒有獨立索引資料表或備份。沿DB／媒體／release的content:publish可一起重建；原規則及正式平台交接維持。新檔案用途／命令見[索引指南](search-index.md)，實際結果見[階段十二驗收](../archive/PHASE-12-ACCEPTANCE.md)。
 
 ## 2026-10-25 R03：列表切換沿用已發布 SEO

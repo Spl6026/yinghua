@@ -2,6 +2,7 @@ import { element, status } from '../core/ui.js';
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { formatUtcDateTime } from '../core/utc-display.js';
 import { operationsApi } from '../api/operations-api.js';
+import { publicationLabel } from '../core/admin-table.js';
 const labels = {
   attractions: '景點與店家',
   films: '本週映演',
@@ -9,7 +10,13 @@ const labels = {
   offers: '店家優惠',
   members: '會員',
 };
-const paths = { attractions: 'place', films: 'film', news: 'news', offers: 'offer', routes: 'route' };
+const shortcutsByModule = {
+  attractions: ['place', '新增景點與店家'],
+  films: ['film', '新增電影'],
+  news: ['news', '新增消息與活動'],
+  offers: ['offer', '新增店家優惠'],
+  routes: ['route', '新增推薦行程'],
+};
 export async function initializeOperations(identity) {
   const host = document.querySelector('#operations'),
     message = document.querySelector('#operations-status');
@@ -58,7 +65,7 @@ export async function initializeOperations(identity) {
         for (const value of [
           item.title,
           labels[item.module],
-          { draft: '草稿', published: '已發布', archived: '下架' }[item.status] || item.status,
+          publicationLabel(item),
           formatUtcDateTime(item.updatedAt),
         ])
           row.append(element('td', {}, value));
@@ -73,21 +80,21 @@ export async function initializeOperations(identity) {
       scroll.append(table);
       recent.append(scroll);
       const shortcuts = element('div', { className: 'quick-actions' });
-      for (const [module, path] of Object.entries(paths))
+      for (const [module, [path, label]] of Object.entries(shortcutsByModule))
         if (hasPermission(identity, module, 'create') && !identity.preview?.active)
           shortcuts.append(
             element(
               'a',
               { href: '/admin/' + path + '-add.html', className: 'button button-outline' },
-              '＋ ' + (module === 'routes' ? '編輯行程' : '新增' + labels[module])
+              '＋ ' + label
             )
           );
       quick.append(shortcuts);
       if (!shortcuts.childNodes.length) quick.append(element('p', {}, '目前沒有新增權限。'));
       columns.append(recent, quick);
       host.append(columns);
-      if (result.auditAvailable && !identity.preview?.active) await auditPanel(host, message);
       status(message, '已載入有權檢視的即時統計。');
+      if (result.auditAvailable && !identity.preview?.active) await auditPanel(host, message);
     } catch (error) {
       handleAdminError(error, message);
     } finally {
@@ -127,6 +134,7 @@ async function auditPanel(host, message) {
   panel.append(scroll, note, pager);
   host.append(panel);
   function controls() {
+    pager.hidden = total === 0;
     previous.disabled = busy || page === 1;
     next.disabled = busy || page * 20 >= total;
   }
@@ -150,8 +158,7 @@ async function auditPanel(host, message) {
           row.append(element('td', {}, value));
         rows.append(row);
       }
-      note.textContent = `第 ${page} 頁，共 ${total} 筆`;
-      if (!result.items.length) note.textContent += '，目前沒有稽核紀錄。';
+      note.textContent = total ? `第 ${page} 頁，共 ${total} 筆` : '目前沒有稽核紀錄。';
     } catch (error) {
       handleAdminError(error, message);
     } finally {

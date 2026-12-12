@@ -28,7 +28,22 @@ export function openingHoursEditor(container) {
     }
     row.add.hidden = row.state.value !== 'periods';
   }
-  function addPeriod(row, value = { opens: '09:00', closes: '17:00', nextDay: false }) {
+  function suggestedPeriod(periods) {
+    if (!periods.length) return { opens: '09:00', closes: '17:00', nextDay: false };
+    // 已跨日或未填完整時，無法推算同日下一段，留空讓管理員自行指定。
+    const blank = { opens: '', closes: '', nextDay: false };
+    if (periods.some(p => p.nextDay.checked || !p.opens.value || p.opens.value >= p.closes.value))
+      return blank;
+    const opens = periods
+      .map(p => p.closes.value)
+      .sort()
+      .at(-1);
+    if (opens === '23:59') return blank;
+    const [hour, minute] = opens.split(':');
+    const closes = Number(hour) >= 22 ? '23:59' : String(Number(hour) + 2).padStart(2, '0') + ':' + minute;
+    return { opens, closes, nextDay: false };
+  }
+  function addPeriod(row, value = suggestedPeriod(row.periods)) {
     if (row.periods.length >= 4) return;
     const index = ++row.sequence;
     const prefix = 'opening-' + row.day + '-' + index;

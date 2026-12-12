@@ -1,6 +1,5 @@
 """在開發機組裝 cPanel 檔案；只將明確選取的公開資產放進 public_html。"""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -53,11 +52,6 @@ def build(root, origin, vendor):
         target.parent.mkdir(parents=True, exist_ok=True)
         html = (fixed / relative).read_text(encoding='utf8')
         target.write_text(html.replace('https://cpanel-build.invalid/', '/'), encoding='utf8')
-    digest = hashlib.sha256()
-    for path in sorted([*fixed.rglob('*.html'), *public.rglob('*'), *(private / 'backend/src').rglob('*.php')]):
-        if path.is_file():
-            digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes())
-    (frontend / '.renderer-version').write_text(digest.hexdigest(), encoding='ascii')
     shutil.rmtree(frontend / 'scripts')
     for directory in ('pages', 'templates', 'assets'):
         shutil.rmtree(frontend / directory)
@@ -69,6 +63,7 @@ def build(root, origin, vendor):
     rules.write_text(rules.read_text(encoding='utf8').replace(
         '# STATIC_HTML_RULE', f'RewriteRule ^(?:{paths})$ - [END]'
     ), encoding='utf8')
+    shutil.copy2(ROOT / 'deploy/cpanel/refresh-publication.php', private)
     shutil.copy2(ROOT / 'deploy/cpanel/environment.example.php', private)
     with EMPTY_DATABASE.open(encoding='utf8') as sql:
         if sql.readline().rstrip() != '-- Source SHA256: ' + source_digest():

@@ -54,6 +54,8 @@ async function fixture() {
       'member-status',
       'member-rows',
       'member-query',
+      'member-clear',
+      'member-pagination',
       'member-previous',
       'member-next',
       'member-summary',
@@ -128,4 +130,23 @@ test('載入失敗清除舊列表，可使用重新載入恢復', async () => {
   f.nodes['#member-retry'].emit('click');
   await settle();
   assert.equal(f.nodes['#member-rows'].children[0].children[0].textContent, '恢＊＊＊');
+});
+
+test('無結果隱藏分頁，清除搜尋重新載入並歸還焦點', async () => {
+  const { nodes, state } = await fixture();
+  const query = nodes['#member-query'];
+  state.response = async () => ({ total: 0, items: [] });
+  query.value = '查無此人';
+  nodes['#member-search'].emit('submit');
+  await settle();
+  assert.equal(nodes['#member-pagination'].hidden, true);
+  assert.equal(nodes['#member-clear'].hidden, false);
+  assert.equal(nodes['#member-rows'].children[0].children[0].textContent, '沒有符合條件的會員。');
+  state.response = async () => result('王＊＊＊');
+  nodes['#member-clear'].emit('click');
+  await settle();
+  assert.equal(query.value, '');
+  assert.equal(query.focused, true);
+  assert.equal(nodes['#member-clear'].hidden, true);
+  assert.equal(nodes['#member-pagination'].hidden, false);
 });

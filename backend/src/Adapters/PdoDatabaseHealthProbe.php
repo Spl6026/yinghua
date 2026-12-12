@@ -25,7 +25,7 @@ readonly class PdoDatabaseHealthProbe implements DatabaseHealthProbe
         $previous = ini_set('mysqlnd.net_read_timeout', '2');
         try {
             $pdo = Database::open($this->config);
-            $pdo->exec('SET SESSION max_statement_time=2,lock_wait_timeout=2');
+            Database::limitSession($pdo, 'lock_wait_timeout', 2, 2);
             $query = $pdo->query('SELECT 1');
             if ($query === false || (int) $query->fetchColumn() !== 1) {
                 return false;

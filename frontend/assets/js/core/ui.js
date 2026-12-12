@@ -154,7 +154,12 @@ export function initializeMenus() {
     const synchronizeFocusability = () => {
       menu.inert = mobile.matches && button.getAttribute('aria-expanded') !== 'true';
     };
-    mobile.addEventListener('change', synchronizeFocusability);
+    const sidebar = target === '.admin-sidebar';
+    const menuItems = () =>
+      [...menu.querySelectorAll('a[href],button:enabled,select:enabled')].filter(
+        node => node.getClientRects().length
+      );
+    mobile.addEventListener('change', () => close());
     synchronizeFocusability();
     const close = (restoreFocus = false) => {
       const returnFocus =
@@ -173,10 +178,25 @@ export function initializeMenus() {
       button.setAttribute('aria-label', open ? closedLabel.replace(/^開啟/, '關閉') : closedLabel);
       menu.classList.toggle(openClass, open);
       synchronizeFocusability();
+      if (open && mobile.matches && sidebar) menuItems()[0]?.focus();
     });
+    const sidebarOpen = () => sidebar && mobile.matches && button.getAttribute('aria-expanded') === 'true';
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') close(true);
+      if (event.key !== 'Tab' || !sidebarOpen()) return;
+      // 側欄排在開關之前，開啟時將開關與可見選項視為同一組，雙向循環。
+      const items = [button, ...menuItems()];
+      const index = items.indexOf(document.activeElement);
+      event.preventDefault();
+      items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     });
+    if (sidebar) {
+      const closeOutside = event => {
+        if (sidebarOpen() && !menu.contains(event.target) && !button.contains(event.target)) close();
+      };
+      document.addEventListener('pointerdown', closeOutside);
+      document.addEventListener('focusin', closeOutside);
+    }
     menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => close()));
   }
   const backTop = document.querySelector('.back-top');

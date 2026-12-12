@@ -56,7 +56,8 @@ async function fixture({
   const switchLink = { href: mode === 'login' ? '/register.html' : '/login.html' };
   const form = {
     elements: {
-      email: { value: 'fixture@example.test', reportValidity: () => true },
+      email: { value: 'fixture@example.test', reportValidity: () => true, addEventListener() {} },
+      account: { value: 'fixture', addEventListener() {} },
       answer: { value: '', focus() {} },
       acceptTerms: { checked: true },
     },
@@ -113,6 +114,7 @@ async function fixture({
       *[Symbol.iterator]() {}
     },
     window: {
+      addEventListener() {},
       setTimeout(callback) {
         state.timers.push(callback);
       },

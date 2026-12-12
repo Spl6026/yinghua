@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { contentImage, escapeHtml } from '../assets/js/core/content-view.js';
 import { openingHoursLines } from '../assets/js/core/opening-hours.js';
 import { contentDetailUrl, contentKind } from '../assets/js/core/content-kinds.js';
-import { placeCardHtml } from '../assets/js/components/content-cards.js';
+import { placeCardHtml, placeEmptyMessage } from '../assets/js/components/content-cards.js';
 import { mustReplace } from './html-edit.mjs';
 
 export const attractionUrl = item => contentDetailUrl(contentKind('attraction'), item);
@@ -29,7 +29,7 @@ export async function publishAttractions(source, snapshot, page) {
         (items
           .slice(0, 12)
           .map(item => placeCardHtml({ ...item, url: url(item) }))
-          .join('') || '<p class="empty-results">目前沒有地點資訊。</p>') +
+          .join('') || `<p class="empty-results">${placeEmptyMessage(kind === 'food')}</p>`) +
         close
     );
     // 只有城市散策頁的分類分頁帶有筆數，美食頁的分類沒有，所以這裡允許找不到。
@@ -49,7 +49,7 @@ export async function publishAttractions(source, snapshot, page) {
   for (const item of snapshot.items) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) throw new Error('Invalid content slug');
     const metadata =
-      [item.address, item.transport && `交通：${item.transport}`]
+      [item.address && `地址：${item.address}`, item.transport && `交通：${item.transport}`]
         .filter(Boolean)
         .map(text => `<p>${escapeHtml(text).replaceAll('\n', '<br>')}</p>`)
         .join('') +
@@ -98,7 +98,7 @@ export async function publishAttractions(source, snapshot, page) {
       mustReplace(
         detailTemplate,
         /<section class="section-pad detail-page">[\s\S]*?<\/section>/,
-        '<section class="section-pad detail-page"><h1>博物館資訊更新中</h1><p>博物館介紹即將更新。</p><a href="/explore.html">回到城市散策</a></section>'
+        '<section class="section-pad detail-page"><h1>博物館資訊更新中</h1><p>博物館介紹即將更新。</p><a class="button button-dark" href="/explore.html">回到城市散策 ↗</a></section>'
       ),
       '博物館資訊更新中｜映畫竹塹',
       '博物館介紹目前更新中。'

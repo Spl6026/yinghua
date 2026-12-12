@@ -77,7 +77,7 @@ test('生成各分類深頁、canonical、可讀正文與安全 JSON，不回填
     await assert.rejects(readFile(join(directory, 'current/news/news-0.html'), 'utf8'), { code: 'ENOENT' });
     assert.match(
       await readFile(join(directory, 'current/_content_pages/events/all/1.html'), 'utf8'),
-      /目前沒有符合分類的消息/
+      /目前沒有已發布的消息/
     );
   } finally {
     await rm(directory, { recursive: true, force: true });

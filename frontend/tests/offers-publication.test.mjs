@@ -85,7 +85,7 @@ test('優惠深頁／獨立詳情與下架使用同一 generation，不重用原
     });
     assert.match(
       await readFile(join(directory, 'current/_content_pages/offers/active/1.html'), 'utf8'),
-      /目前沒有上架中的店家優惠/
+      /目前沒有進行中的優惠/
     );
   } finally {
     await rm(directory, { recursive: true, force: true });

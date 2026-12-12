@@ -34,7 +34,7 @@ export async function publishNews(source, snapshot, page) {
         let html = mustReplace(
           template,
           /(<div class="news-list[^\"]*" id="news-list"[^>]*>)[\s\S]*?<\/div>/,
-          (_, open) => open + newsCards(data.items) + '</div>'
+          (_, open) => open + newsCards(data.items, type) + '</div>'
         );
         html = mustReplace(
           html,

@@ -27,7 +27,7 @@ export async function initializeContentList(identity, module) {
   const list = adminTable({
     identity,
     module,
-    noun: '內容',
+    noun: module === 'news' ? '消息與活動' : '店家優惠',
     colspan: 5,
     ids: {
       rows: 'content-rows',

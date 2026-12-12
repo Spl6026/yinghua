@@ -48,6 +48,50 @@ function updateSubmit() {
   submit.disabled = submitting || !canSubmit();
   if (logoutButton) logoutButton.disabled = checkingSession || submitting || signingOut || completed;
 }
+// 伺服器決定鎖定期限；本分頁只記住收到的期限，讓重新整理後仍能顯示剩餘時間。
+const loginField = mode === 'login' ? form.elements[kind === 'admin' ? 'account' : 'email'] : null;
+const loginWaitKey = 'login-wait:' + kind;
+const submitLabel = submit.textContent;
+let waits = {};
+let waitTimer;
+let displayedWait = false;
+if (loginField) {
+  try {
+    waits = JSON.parse(sessionStorage.getItem(loginWaitKey) || '{}') || {};
+  } catch {}
+  loginField.addEventListener('input', refreshLoginWait);
+  window.addEventListener('pageshow', refreshLoginWait);
+  refreshLoginWait();
+}
+
+function refreshLoginWait() {
+  clearTimeout(waitTimer);
+  const now = Date.now();
+  waits = Object.fromEntries(
+    Object.entries(waits).filter(([, deadline]) => Number.isFinite(deadline) && deadline > now)
+  );
+  try {
+    if (Object.keys(waits).length) sessionStorage.setItem(loginWaitKey, JSON.stringify(waits));
+    else sessionStorage.removeItem(loginWaitKey);
+  } catch {}
+  const identifier = loginField.value.trim().toLowerCase();
+  retryUntil = identifier
+    ? Object.hasOwn(waits, identifier)
+      ? waits[identifier]
+      : 0
+    : Math.max(0, ...Object.values(waits));
+  const remaining = Math.ceil((retryUntil - now) / 1000);
+  if (remaining > 0) {
+    submit.textContent = `請於 ${remaining} 秒後再試`;
+    displayedWait = true;
+    waitTimer = window.setTimeout(refreshLoginWait, Math.min(1000, retryUntil - now));
+  } else if (displayedWait) {
+    submit.textContent = submitLabel;
+    status(form.querySelector('.form-status'), '');
+    displayedWait = false;
+  }
+  updateSubmit();
+}
 updateSubmit();
 // 更改密碼頁可以登出換帳號；登出與送出共用同一個互斥狀態。
 logoutButton?.addEventListener('click', async () => {
@@ -132,6 +176,7 @@ form.addEventListener('submit', async event => {
   }
   if (submitting || !canSubmit() || submit.disabled) return;
   // 所有送出入口（包含按 Enter）共用這個鎖；成功後會離開頁面或重新登入，不會重送。
+  const attemptedIdentifier = loginField?.value.trim().toLowerCase();
   submitting = true;
   updateSubmit();
   try {
@@ -175,7 +220,13 @@ form.addEventListener('submit', async event => {
       {
         canSubmit,
         onError: error => {
-          if (error.retryAfter > 0) retryUntil = Date.now() + Math.min(error.retryAfter, 86400) * 1000;
+          if (error.retryAfter > 0) {
+            const deadline = Date.now() + Math.min(error.retryAfter, 86400) * 1000;
+            if (attemptedIdentifier && error.status === 429) {
+              waits = { ...waits, [attemptedIdentifier]: deadline };
+              refreshLoginWait();
+            } else retryUntil = deadline;
+          }
           // 驗證碼只能使用一次，註冊失敗後舊 token 已失效；自動換新圖片，避免使用者重送必定失敗的請求。
           if (
             mode === 'register' &&

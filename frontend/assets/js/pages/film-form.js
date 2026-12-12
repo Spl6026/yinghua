@@ -2,13 +2,17 @@ import { fromTaipeiInput, toTaipeiInput } from '../core/taipei-time.js';
 import { filmsApi } from '../api/films-api.js';
 import { hasPermission, handleAdminError } from '../core/session.js';
 import { status, submitForm, formErrors, flash } from '../core/ui.js';
+import { publicationNotice } from '../core/admin-table.js';
 import { confirmAction } from '../components/dialog.js';
 import { screeningEditor } from '../components/screening-editor.js';
 import {
   adminFormErrors,
   confirmDiscard,
   createFormState,
+  listReturnHref,
   redirectBackLinks,
+  renderPublicationAction,
+  publicationActionReady,
   uploadFormImage,
 } from '../core/admin-form.js';
 
@@ -48,6 +52,7 @@ export async function initializeFilmForm(identity, page) {
   );
   const uploadMode = () => form.elements.posterMode.value === 'upload';
   function controls() {
+    renderPublicationAction(form);
     form.querySelectorAll('input,select,textarea,button[data-write]').forEach(node => {
       node.disabled = !available();
     });
@@ -84,6 +89,7 @@ export async function initializeFilmForm(identity, page) {
     }
   });
   form.addEventListener('input', () => state.markDirty());
+  form.addEventListener('change', () => state.markDirty());
   form.elements.posterUrl.addEventListener('input', () => {
     form.elements.posterMediaId.value = '';
     photo(form.elements.posterUrl.value);
@@ -151,7 +157,9 @@ export async function initializeFilmForm(identity, page) {
     if (state.busy || !writeAllowed() || !hasPermission(identity, 'films', 'edit')) return;
     await state.run(async () => {
       try {
-        status(message, (await filmsApi.retry()).message);
+        const result = await filmsApi.retry();
+        status(message, result.message);
+        document.querySelector('#retry-film-publication').hidden = true;
       } catch (error) {
         handleAdminError(error, message);
       }
@@ -159,7 +167,7 @@ export async function initializeFilmForm(identity, page) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!available()) return;
+    if (!available() || !publicationActionReady(form, message)) return;
     if (form.elements.image.files.length) {
       status(message, '選擇的海報尚未上傳，請先按「上傳海報」。', true);
       message.focus();
@@ -181,17 +189,21 @@ export async function initializeFilmForm(identity, page) {
           if (result.publication.status === 'succeeded') {
             state.complete();
             if (hasPermission(identity, 'films', 'view')) {
-              flash('電影已儲存，公開頁面已同步。');
-              location.assign('/admin/films.html');
+              flash(publicationNotice('電影', result.film));
+              location.assign(listReturnHref('/admin/films.html'));
             } else {
-              status(message, result.publication.message || '電影已儲存。');
+              status(message, publicationNotice('電影', result.film));
               document.querySelector('#film-another').hidden = !hasPermission(identity, 'films', 'create');
               message.focus();
             }
           } else {
             // 已儲存但公開頁未同步：有編輯權限就能開啟編輯頁，網址換成編輯頁，重新整理才不會回到新增表單。
             if (hasPermission(identity, 'films', 'edit'))
-              history.replaceState(null, '', '/admin/film-edit.html?id=' + encodeURIComponent(id));
+              history.replaceState(
+                null,
+                '',
+                listReturnHref('/admin/film-edit.html?id=' + encodeURIComponent(id))
+              );
             status(
               message,
               result.publication.message +

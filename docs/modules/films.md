@@ -1,5 +1,7 @@
 # 電影與放映場次閱讀指南
 
+電影儲存成功後使用[共用發布提示](content-editing.md)，排程以電影的發布時間判斷，與放映場次分開。
+
 2026-10-25 R02 館舍同步（S：串接總覽 B7／功能規格 E6、L6；E-29）：[cinema.html](../../frontend/pages/cinema.html) 的 `MUSEUM_VISIT_START/END` 標記由 [publish.mjs](../../frontend/scripts/publish.mjs) 置換。館名、地址及開放時間取同一 generation 的 `home.museum`／公開館舍，週表使用既有 `openingHoursLines()`，與 museum 詳情同源；下架顯示空態，不回填原型時間。連結導向館舍詳情與交通資訊，保留 `.museum-info` 排版。無 API／資料表新增。
 
 [film-publication.test.mjs](../../frontend/tests/film-publication.test.mjs) 實際產頁測結構週表、第二版地址／舊式時間、下架空態與文字編碼；本輪 Node 150 項通過。Brave 桌機 1440×900／手機 390×844 已確認時間與 museum 相同、連結可達且無頁面橫向溢出。
@@ -81,3 +83,5 @@
 發布紀錄 INSERT／UPDATE 失敗時，電影的已提交資料仍以 202／publication.failed 回報；共用錯誤邊界與景點一致。`backend/tests/publication_failures.py` 僅使用受保護的 yinghua_test fixture，建立暫時故障 trigger 並於 finally 移除、重試發布；涵蓋兩模組新增／更新／刪除及未完成公開版本的隔離。
 
 片名必填來自原型，其餘規則逐項見階段四計畫的 Excel 儲存格對照。週界線、分鐘精度、草稿占用、版本／歷史網址及具體技術長度屬 E-25；不將工程設定冒稱 Excel 硬性規定。沒有新增環境變數或 Google API。`film:seed-demo` 僅匯入四部原型 metadata，不推測放映年份；主庫目前未填完整日期，本週片單可為空。
+
+首頁與片單以發布資料的 filmPeriod 顯示台北週一至週日。開頁時週期已過，home-week.js 與 films.js 讀取本週電影 API，日期與場次一併刷新。

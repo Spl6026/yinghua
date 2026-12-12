@@ -1,5 +1,7 @@
 # 會員查詢閱讀指南
 
+搜尋零筆與尚未有會員各有提示，兩者都隱藏分頁。「清除篩選」會取消尚未送出的延遲搜尋、清空輸入、回到第一頁並把焦點放回搜尋欄。
+
 2026-11-01，階段14.1。S：原始Excel功能規格E25:L25；原型website/js/app.js會員列表。E-36：20筆、80字查詢、最多100000頁、字面LIKE、遮罩與模態摘要的具體實作。不提供會員新增／刪除／編輯或匯出。
 
 資料流：frontend/pages/admin/members.html → assets/js/pages/member-directory.js → GET /api/v1/admin/members → MemberDirectoryController → MemberDirectory → MemberDirectoryRepository → members。

@@ -115,7 +115,7 @@ export function createPagePublisher({
         html,
         '</body>',
         () =>
-          `<script type="application/json" id="film-publication">${jsonForHtml({ total: filmItems.length })}</script><script type="module" src="/assets/js/pages/films.js"></script></body>`
+          `<script type="application/json" id="film-publication">${jsonForHtml({ total: filmItems.length, period: snapshot.filmPeriod })}</script><script type="module" src="/assets/js/pages/films.js"></script></body>`
       );
     const target = join(root, path.slice(1));
     await mkdir(dirname(target), { recursive: true });

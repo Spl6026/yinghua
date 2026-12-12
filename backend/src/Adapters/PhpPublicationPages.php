@@ -130,9 +130,8 @@ final class PhpPublicationPages
                 if ($neighbor === null || !preg_match('~^/(?:museum\.html|(?:places|films|news|offers)/[a-z0-9-]+\.html)$~D', $neighbor['url'])) {
                     continue;
                 }
-                $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $thumbnail = preg_match('~^(?:https?://|/media/)~', $neighbor['image']) ? $neighbor['image'] : '/assets/image-placeholder.svg';
-                $cards .= '<a class="article-neighbor article-neighbor-' . $direction . '" href="' . $escape($neighbor['url']) . '"><img alt="" loading="lazy" width="240" height="160" src="' . $escape($thumbnail) . '"><span class="article-neighbor-copy"><span class="article-neighbor-label">' . $label . '</span><strong>' . $escape($neighbor['title']) . '</strong></span></a>';
+                $cards .= '<a class="article-neighbor article-neighbor-' . $direction . '" href="' . PhpPublicationHtml::escape($neighbor['url']) . '"><img alt="" loading="lazy" width="240" height="160" src="' . PhpPublicationHtml::escape($thumbnail) . '"><span class="article-neighbor-copy"><span class="article-neighbor-label">' . $label . '</span><strong>' . PhpPublicationHtml::escape($neighbor['title']) . '</strong></span></a>';
             }
             if ($cards !== '') {
                 $doc->querySelector('main')?->insertAdjacentHTML(\Dom\AdjacentPosition::BeforeEnd, '<nav class="article-neighbors" aria-label="同主題文章導覽"><h2>繼續閱讀</h2><div class="article-neighbor-grid">' . $cards . '</div></nav>');
@@ -140,7 +139,7 @@ final class PhpPublicationPages
             $listContext = $doc->querySelector('#public-list-seo');
             if ($listContext) {
                 $client = json_decode($listContext->textContent ?? '{}', true, flags: JSON_THROW_ON_ERROR);
-                $listContext->textContent = PhpPublicationViews::json(['origin' => $origin, 'publicImages' => array_keys($publicImages), 'catalog' => is_array($client) ? ($client['catalog'] ?? []) : [], 'seo' => ['defaults' => $defaults, 'overrides' => array_values(array_filter($seo['overrides'] ?? [], static fn($r) => $r['target']['type'] === 'page' && ($r['target']['path'] ?? '') === $pathname))]]);
+                $listContext->textContent = PhpPublicationHtml::json(['origin' => $origin, 'publicImages' => array_keys($publicImages), 'catalog' => is_array($client) ? ($client['catalog'] ?? []) : [], 'seo' => ['defaults' => $defaults, 'overrides' => array_values(array_filter($seo['overrides'] ?? [], static fn($r) => $r['target']['type'] === 'page' && ($r['target']['path'] ?? '') === $pathname))]]);
             }
             $doc->querySelector('script[type="application/ld+json"]')?->remove();
             if (!preg_match('/\b(noindex|none)\b/i', $robots) && !($url === '/museum.html' && !$item)) {
@@ -164,7 +163,7 @@ final class PhpPublicationPages
                 $graph[] = $webpage;
                 $schema = $doc->createElement('script');
                 $schema->setAttribute('type', 'application/ld+json');
-                $schema->textContent = PhpPublicationViews::json(['@context' => 'https://schema.org', '@graph' => $graph]);
+                $schema->textContent = PhpPublicationHtml::json(['@context' => 'https://schema.org', '@graph' => $graph]);
                 $doc->head?->appendChild($schema);
                 $links[] = $canonical;
             }
